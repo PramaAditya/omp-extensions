@@ -1,0 +1,22 @@
+{
+  "name": "image-curator",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "duck-duck-scrape": "^2.2.7",
+    "typebox": "^1.1.39",
+    "zod": "^4.4.3"
+  },
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

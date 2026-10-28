@@ -1,0 +1,14 @@
+{
+  "name": "image-generator",
+  "version": "1.0.0",
+  "description": "Custom image generation extension using the @google/genai SDK with gemini-3.1-flash-image",
+  "main": "index.js",
+  "dependencies": {
+    "@google/genai": "latest"
+  },
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

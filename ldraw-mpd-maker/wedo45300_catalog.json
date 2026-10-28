@@ -1,0 +1,5276 @@
+[
+  {
+    "elementId": "300326",
+    "designId": "3003",
+    "blItemNo": "3003",
+    "qty": 4,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Bricks",
+    "elementName": "BRICK 2X2",
+    "ldrawDescription": "Brick  2 x  2",
+    "datFile": "3003.dat",
+    "studioDiskPath": "parts/3003.dat",
+    "imageUrl": "https://images.brickset.com/parts/300326.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "428226",
+    "designId": "4282",
+    "blItemNo": "4282",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Plates",
+    "elementName": "PLATE 2X16",
+    "ldrawDescription": "Plate  2 x 16",
+    "datFile": "4282.dat",
+    "studioDiskPath": "parts/4282.dat",
+    "imageUrl": "https://images.brickset.com/parts/428226.jpg",
+    "bbox": {
+      "minX": -160,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 160,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 320,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -70,
+        0,
+        10
+      ],
+      [
+        -50,
+        0,
+        10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        10
+      ],
+      [
+        50,
+        0,
+        10
+      ],
+      [
+        70,
+        0,
+        10
+      ],
+      [
+        90,
+        0,
+        10
+      ],
+      [
+        110,
+        0,
+        10
+      ],
+      [
+        130,
+        0,
+        10
+      ],
+      [
+        150,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "614126",
+    "designId": "6141",
+    "blItemNo": "4073",
+    "qty": 4,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Plates",
+    "elementName": "ROUND PLATE 1X1",
+    "ldrawDescription": "Plate  1 x  1 Round",
+    "datFile": "6141.dat",
+    "studioDiskPath": "parts/6141.dat",
+    "imageUrl": "https://images.brickset.com/parts/614126.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 10,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 12,
+      "sizeZ": 20
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4121966",
+    "designId": "3040",
+    "blItemNo": "3040",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 1X2/45Â°",
+    "ldrawDescription": "Slope Brick 45  2 x  1",
+    "datFile": "3040b.dat",
+    "studioDiskPath": "parts/3040b.dat",
+    "imageUrl": "https://images.brickset.com/parts/4121966.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4144024",
+    "designId": "32530",
+    "blItemNo": "32530",
+    "qty": 4,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Plates",
+    "elementName": "T-BEAM W. PLATE 1X2 W. TUBE",
+    "ldrawDescription": "Technic Tile  1 x  2 with Two Holes",
+    "datFile": "32530.dat",
+    "studioDiskPath": "parts/32530.dat",
+    "imageUrl": "https://images.brickset.com/parts/4144024.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -31,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 39,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 6,
+    "holes": [
+      [
+        0,
+        -22,
+        -10
+      ],
+      [
+        0,
+        -2,
+        -10
+      ],
+      [
+        0,
+        -22,
+        0
+      ],
+      [
+        0,
+        -2,
+        0
+      ],
+      [
+        0,
+        -22,
+        10
+      ],
+      [
+        0,
+        -2,
+        10
+      ]
+    ]
+  },
+  {
+    "elementId": "4278359",
+    "designId": "2654",
+    "blItemNo": "2654",
+    "qty": 6,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Plates",
+    "elementName": "SLIDE SHOE ROUND 2X2",
+    "ldrawDescription": "Dish  2 x  2",
+    "datFile": "2654.dat",
+    "studioDiskPath": "parts/2654.dat",
+    "imageUrl": "https://images.brickset.com/parts/4278359.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4506553",
+    "designId": "56891",
+    "blItemNo": "56891",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Vehicles & Transportation",
+    "elementName": "TYRE BALLOON WIDE Ø 37x18",
+    "ldrawDescription": "Tyre 18/ 56 x 17 Off-Road with Offset Centre",
+    "datFile": "56891.dat",
+    "studioDiskPath": "parts/56891.dat",
+    "imageUrl": "https://images.brickset.com/parts/4506553.jpg",
+    "bbox": {
+      "minX": -45.9,
+      "minY": -45.9,
+      "minZ": -27.5,
+      "maxX": 45.9,
+      "maxY": 45.9,
+      "maxZ": 17.5,
+      "sizeX": 91.8,
+      "sizeY": 91.8,
+      "sizeZ": 45
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4517986",
+    "designId": "61485",
+    "blItemNo": "61485",
+    "qty": 1,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Miscellaneous",
+    "elementName": "BOTTOM W. TURNTABLE 4X4",
+    "ldrawDescription": "Turntable Flat Base  4 x  4",
+    "datFile": "61485.dat",
+    "studioDiskPath": "parts/61485.dat",
+    "imageUrl": "https://images.brickset.com/parts/4517986.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -40,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 40,
+      "sizeX": 80,
+      "sizeY": 12,
+      "sizeZ": 80
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4619323",
+    "designId": "92402",
+    "blItemNo": "92402",
+    "qty": 4,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Vehicles & Transportation",
+    "elementName": "TYRE NORMAL WIDE Ã˜30,4X14",
+    "ldrawDescription": "Tyre 14/ 50 x 17 with Centre Band",
+    "datFile": "92402.dat",
+    "studioDiskPath": "UnOfficial/parts/92402.dat",
+    "imageUrl": "https://images.brickset.com/parts/4619323.jpg",
+    "bbox": {
+      "minX": -38,
+      "minY": -38,
+      "minZ": -17,
+      "maxX": 38,
+      "maxY": 38,
+      "maxZ": 17,
+      "sizeX": 76,
+      "sizeY": 76,
+      "sizeZ": 34
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6092732",
+    "designId": "17114",
+    "blItemNo": "17114",
+    "qty": 1,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Bricks",
+    "elementName": "BRICK 2X2 W. 2 BALLS Ø 10,2",
+    "ldrawDescription": "Brick  2 x  2 with Two Ball Joints and Axlehole",
+    "datFile": "17114.dat",
+    "studioDiskPath": "parts/17114.dat",
+    "imageUrl": "https://images.brickset.com/parts/6092732.jpg",
+    "bbox": {
+      "minX": -52.81,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 52.81,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 105.62,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "6123991",
+    "designId": "23241",
+    "blItemNo": "23241",
+    "qty": 1,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Cables, Hoses & Strings",
+    "elementName": "Ø1,5MM STRING WITH 0,5M",
+    "ldrawDescription": "~Electric Cable Segment",
+    "datFile": "ls10.dat",
+    "studioDiskPath": "parts/ls10.dat",
+    "imageUrl": "https://images.brickset.com/parts/6123991.jpg",
+    "bbox": {
+      "minX": -2.55,
+      "minY": 0,
+      "minZ": -4.25,
+      "maxX": 2.45,
+      "maxY": 1,
+      "maxZ": 4.3,
+      "sizeX": 5,
+      "sizeY": 1,
+      "sizeZ": 8.55
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "370626",
+    "designId": "3706",
+    "blItemNo": "3706",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Connectors",
+    "elementName": "CROSS AXLE 6M",
+    "ldrawDescription": "Technic Axle  6",
+    "datFile": "3706.dat",
+    "studioDiskPath": "parts/3706.dat",
+    "imageUrl": "https://images.brickset.com/parts/370626.jpg",
+    "bbox": {
+      "minX": -60,
+      "minY": -6,
+      "minZ": -6,
+      "maxX": 60,
+      "maxY": 6,
+      "maxZ": 6,
+      "sizeX": 120,
+      "sizeY": 12,
+      "sizeZ": 12
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "373726",
+    "designId": "3737",
+    "blItemNo": "3737",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Connectors",
+    "elementName": "CROSS AXLE 10M",
+    "ldrawDescription": "Technic Axle 10",
+    "datFile": "3737.dat",
+    "studioDiskPath": "parts/3737.dat",
+    "imageUrl": "https://images.brickset.com/parts/373726.jpg",
+    "bbox": {
+      "minX": -100,
+      "minY": -6,
+      "minZ": -6,
+      "maxX": 100,
+      "maxY": 6,
+      "maxZ": 6,
+      "sizeX": 200,
+      "sizeY": 12,
+      "sizeZ": 12
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4121715",
+    "designId": "2780",
+    "blItemNo": "2780",
+    "qty": 8,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Connectors",
+    "elementName": "CONNECTOR PEG W. FRICTION",
+    "ldrawDescription": "Technic Pin with Friction and Slots",
+    "datFile": "2780.dat",
+    "studioDiskPath": "parts/2780.dat",
+    "imageUrl": "https://images.brickset.com/parts/4121715.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -7.8,
+      "minZ": -7.39,
+      "maxX": 20,
+      "maxY": 7.8,
+      "maxZ": 7.39,
+      "sizeX": 40,
+      "sizeY": 15.6,
+      "sizeZ": 14.78
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4177431",
+    "designId": "32270",
+    "blItemNo": "32270",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Vehicles & Transportation",
+    "elementName": "DOUBLE CONICAL WHEEL Z12 1M",
+    "ldrawDescription": "Technic Gear 12 Tooth Double Bevel",
+    "datFile": "32270.dat",
+    "studioDiskPath": "parts/32270.dat",
+    "imageUrl": "https://images.brickset.com/parts/4177431.jpg",
+    "bbox": {
+      "minX": -17,
+      "minY": -17,
+      "minZ": -10,
+      "maxX": 17,
+      "maxY": 17,
+      "maxZ": 10,
+      "sizeX": 34,
+      "sizeY": 34,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        -10
+      ]
+    ]
+  },
+  {
+    "elementId": "4198367",
+    "designId": "45590",
+    "blItemNo": "45590",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Connectors",
+    "elementName": "DAMPER 2M",
+    "ldrawDescription": "Technic Axle Joiner Double Flexible",
+    "datFile": "45590.dat",
+    "studioDiskPath": "parts/45590.dat",
+    "imageUrl": "https://images.brickset.com/parts/4198367.jpg",
+    "bbox": {
+      "minX": -9,
+      "minY": -9,
+      "minZ": -10,
+      "maxX": 29,
+      "maxY": 9,
+      "maxZ": 10,
+      "sizeX": 38,
+      "sizeY": 18,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 2,
+    "holes": [
+      [
+        0,
+        0,
+        -10
+      ],
+      [
+        20,
+        0,
+        -10
+      ]
+    ]
+  },
+  {
+    "elementId": "6028041",
+    "designId": "2815",
+    "blItemNo": "2815",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Vehicles & Transportation",
+    "elementName": "TYRE FOR WEDGE-BELT WHEEL",
+    "ldrawDescription": "Technic Wedge Belt Wheel Tyre",
+    "datFile": "2815.dat",
+    "studioDiskPath": "parts/2815.dat",
+    "imageUrl": "https://images.brickset.com/parts/6028041.jpg",
+    "bbox": {
+      "minX": -38,
+      "minY": -38,
+      "minZ": -4,
+      "maxX": 38,
+      "maxY": 38,
+      "maxZ": 4,
+      "sizeX": 76,
+      "sizeY": 76,
+      "sizeZ": 8
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6089119",
+    "designId": "18651",
+    "blItemNo": "18651",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Connectors",
+    "elementName": "Cross axle 2m w. snap w. fric.",
+    "ldrawDescription": "Technic Axle Pin Long with Friction with  2L Axle",
+    "datFile": "18651.dat",
+    "studioDiskPath": "parts/18651.dat",
+    "imageUrl": "https://images.brickset.com/parts/6089119.jpg",
+    "bbox": {
+      "minX": -30,
+      "minY": -8,
+      "minZ": -8,
+      "maxX": 30,
+      "maxY": 8,
+      "maxZ": 8,
+      "sizeX": 60,
+      "sizeY": 16,
+      "sizeZ": 16
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6346535",
+    "designId": "18575",
+    "blItemNo": "32269",
+    "qty": 2,
+    "colour": "Black",
+    "ldrawColorCode": 0,
+    "ldrawColorName": "Black",
+    "colorHex": "#1B2A34",
+    "category": "Vehicles & Transportation",
+    "elementName": "DOUBLE CONICAL WHEEL Z20 1M",
+    "ldrawDescription": "Technic Gear 20 Tooth Double Bevel",
+    "datFile": "32269.dat",
+    "studioDiskPath": "parts/32269.dat",
+    "imageUrl": "https://images.brickset.com/parts/6346535.jpg",
+    "bbox": {
+      "minX": -27,
+      "minY": -27,
+      "minZ": -10,
+      "maxX": 27,
+      "maxY": 27,
+      "maxZ": 10,
+      "sizeX": 54,
+      "sizeY": 54,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4666579",
+    "designId": "6562",
+    "blItemNo": "3749",
+    "qty": 4,
+    "colour": "Brick Yellow",
+    "ldrawColorCode": 19,
+    "ldrawColorName": "Tan",
+    "colorHex": "#B0A06F",
+    "category": "Connectors",
+    "elementName": "CONNECTOR PEG/CROSS AXLE",
+    "ldrawDescription": "Technic Axle Pin",
+    "datFile": "3749.dat",
+    "studioDiskPath": "parts/3749.dat",
+    "imageUrl": "https://images.brickset.com/parts/4666579.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -8,
+      "minZ": -8,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 8,
+      "sizeX": 40,
+      "sizeY": 16,
+      "sizeZ": 16
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6031962",
+    "designId": "32198",
+    "blItemNo": "32198",
+    "qty": 2,
+    "colour": "Brick Yellow",
+    "ldrawColorCode": 19,
+    "ldrawColorName": "Tan",
+    "colorHex": "#B0A06F",
+    "category": "Vehicles & Transportation",
+    "elementName": "BEVEL GEAR Z20",
+    "ldrawDescription": "Technic Gear 20 Tooth Bevel with Two Axlehole Slots",
+    "datFile": "32198a.dat",
+    "studioDiskPath": "UnOfficial/parts/32198a.dat",
+    "imageUrl": "https://images.brickset.com/parts/6031962.jpg",
+    "bbox": {
+      "minX": -26,
+      "minY": -26,
+      "minZ": -7,
+      "maxX": 26,
+      "maxY": 26,
+      "maxZ": 3,
+      "sizeX": 52,
+      "sizeY": 52,
+      "sizeZ": 10
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4143562",
+    "designId": "4727",
+    "blItemNo": "4727",
+    "qty": 1,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Animals & Nature",
+    "elementName": "FLOWER, STALK",
+    "ldrawDescription": "Plant Flower  2 x  2 Leaves",
+    "datFile": "4727.dat",
+    "studioDiskPath": "parts/4727.dat",
+    "imageUrl": "https://images.brickset.com/parts/4143562.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6138494",
+    "designId": "3738",
+    "blItemNo": "3738",
+    "qty": 2,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Plates",
+    "elementName": "PLATE 2X8 W. HOLES",
+    "ldrawDescription": "Technic Plate  2 x  8 with Holes",
+    "datFile": "3738.dat",
+    "studioDiskPath": "parts/3738.dat",
+    "imageUrl": "https://images.brickset.com/parts/6138494.jpg",
+    "bbox": {
+      "minX": -80,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 80,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 160,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -70,
+        0,
+        10
+      ],
+      [
+        -50,
+        0,
+        10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ],
+      [
+        50,
+        0,
+        -10
+      ],
+      [
+        50,
+        0,
+        10
+      ],
+      [
+        70,
+        0,
+        -10
+      ],
+      [
+        70,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6138624",
+    "designId": "4032",
+    "blItemNo": "4032",
+    "qty": 2,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Plates",
+    "elementName": "PLATE 2X2 ROUND",
+    "ldrawDescription": "Plate  2 x  2 Round with Axlehole Type 1",
+    "datFile": "4032a.dat",
+    "studioDiskPath": "parts/4032a.dat",
+    "imageUrl": "https://images.brickset.com/parts/6138624.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6188693",
+    "designId": "31576",
+    "blItemNo": "31576",
+    "qty": 2,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Animals & Nature",
+    "elementName": "GRASS, W/ 3.2 TUBE",
+    "ldrawDescription": "Plant Grass Stem",
+    "datFile": "15279.dat",
+    "studioDiskPath": "parts/15279.dat",
+    "imageUrl": "https://images.brickset.com/parts/6188693.jpg",
+    "bbox": {
+      "minX": -8,
+      "minY": -63.99,
+      "minZ": -19.39,
+      "maxX": 8,
+      "maxY": 0,
+      "maxZ": 14.73,
+      "sizeX": 16,
+      "sizeY": 63.99,
+      "sizeZ": 34.12
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6097392",
+    "designId": "32524",
+    "blItemNo": "32524",
+    "qty": 2,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Technic Beams",
+    "elementName": "TECHNIC 7M BEAM",
+    "ldrawDescription": "Technic Beam  7",
+    "datFile": "32524.dat",
+    "studioDiskPath": "parts/32524.dat",
+    "imageUrl": "https://images.brickset.com/parts/6097392.jpg",
+    "bbox": {
+      "minX": -9,
+      "minY": -10,
+      "minZ": -69,
+      "maxX": 9,
+      "maxY": 10,
+      "maxZ": 69,
+      "sizeX": 18,
+      "sizeY": 20,
+      "sizeZ": 138
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 12,
+    "holes": [
+      [
+        0,
+        -10,
+        -40
+      ],
+      [
+        0,
+        10,
+        -40
+      ],
+      [
+        0,
+        -10,
+        -20
+      ],
+      [
+        0,
+        10,
+        -20
+      ],
+      [
+        0,
+        -10,
+        0
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        -10,
+        20
+      ],
+      [
+        0,
+        10,
+        20
+      ],
+      [
+        0,
+        -10,
+        40
+      ],
+      [
+        0,
+        10,
+        40
+      ],
+      [
+        0,
+        -10,
+        60
+      ],
+      [
+        0,
+        10,
+        60
+      ]
+    ]
+  },
+  {
+    "elementId": "6097397",
+    "designId": "32526",
+    "blItemNo": "32526",
+    "qty": 2,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Technic Beams",
+    "elementName": "TECHNIC ANG. BEAM 3X5 90 DEG.",
+    "ldrawDescription": "Technic Beam  3 x  5 Bent 90",
+    "datFile": "32526.dat",
+    "studioDiskPath": "parts/32526.dat",
+    "imageUrl": "https://images.brickset.com/parts/6097397.jpg",
+    "bbox": {
+      "minX": -9,
+      "minY": -10,
+      "minZ": -9,
+      "maxX": 49,
+      "maxY": 10,
+      "maxZ": 89,
+      "sizeX": 58,
+      "sizeY": 20,
+      "sizeZ": 98
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 12,
+    "holes": [
+      [
+        0,
+        -10,
+        0
+      ],
+      [
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        -10,
+        20
+      ],
+      [
+        0,
+        10,
+        20
+      ],
+      [
+        0,
+        -10,
+        40
+      ],
+      [
+        0,
+        10,
+        40
+      ],
+      [
+        0,
+        -10,
+        60
+      ],
+      [
+        0,
+        10,
+        60
+      ],
+      [
+        0,
+        -10,
+        80
+      ],
+      [
+        0,
+        10,
+        80
+      ],
+      [
+        40,
+        -10,
+        80
+      ],
+      [
+        40,
+        10,
+        80
+      ]
+    ]
+  },
+  {
+    "elementId": "6173135",
+    "designId": "29219",
+    "blItemNo": "62462",
+    "qty": 2,
+    "colour": "Bright Green",
+    "ldrawColorCode": 10,
+    "ldrawColorName": "Bright_Green",
+    "colorHex": "#58AB41",
+    "category": "Connectors",
+    "elementName": "TUBE, W/ DOUBLE 4.85 HOLE",
+    "ldrawDescription": "=Technic Pin Joiner Round with Slot",
+    "datFile": "86849.dat",
+    "studioDiskPath": "parts/86849.dat",
+    "imageUrl": "https://images.brickset.com/parts/6173135.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -9,
+      "minZ": -9,
+      "maxX": 20,
+      "maxY": 9,
+      "maxZ": 9,
+      "sizeX": 40,
+      "sizeY": 18,
+      "sizeZ": 18
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 2,
+    "holes": [
+      [
+        -20,
+        0,
+        0
+      ],
+      [
+        20,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "6240515",
+    "designId": "31510",
+    "blItemNo": "96874",
+    "qty": 1,
+    "colour": "Bright Orange",
+    "ldrawColorCode": 25,
+    "ldrawColorName": "Orange",
+    "colorHex": "#D67923",
+    "category": "Miscellaneous",
+    "elementName": "ELEMENT SEPARATOR",
+    "ldrawDescription": "Brick Separator with Top Axle",
+    "datFile": "96874.dat",
+    "studioDiskPath": "parts/96874.dat",
+    "imageUrl": "https://images.brickset.com/parts/6240515.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -59.29,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 160,
+      "sizeX": 40,
+      "sizeY": 83.29,
+      "sizeZ": 170
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4544143",
+    "designId": "85544",
+    "blItemNo": "85544",
+    "qty": 2,
+    "colour": "Bright Red",
+    "ldrawColorCode": 4,
+    "ldrawColorName": "Red",
+    "colorHex": "#B40000",
+    "category": "Cables, Hoses & Strings",
+    "elementName": "V-BELT Ã˜ 24, RED",
+    "ldrawDescription": "Train Wheel Large Traction Band",
+    "datFile": "85544.dat",
+    "studioDiskPath": "parts/85544.dat",
+    "imageUrl": "https://images.brickset.com/parts/4544143.jpg",
+    "bbox": {
+      "minX": -39.5,
+      "minY": -39.5,
+      "minZ": -1.5,
+      "maxX": 39.5,
+      "maxY": 39.5,
+      "maxZ": 1.5,
+      "sizeX": 79,
+      "sizeY": 79,
+      "sizeZ": 3
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6000020",
+    "designId": "98262",
+    "blItemNo": "98262",
+    "qty": 1,
+    "colour": "Bright Red",
+    "ldrawColorCode": 4,
+    "ldrawColorName": "Red",
+    "colorHex": "#B40000",
+    "category": "Animals & Nature",
+    "elementName": "FLOWER",
+    "ldrawDescription": "Plant Flower  2 x  2 with Solid Stud",
+    "datFile": "98262.dat",
+    "studioDiskPath": "parts/98262.dat",
+    "imageUrl": "https://images.brickset.com/parts/6000020.jpg",
+    "bbox": {
+      "minX": -19.68,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 19.68,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 39.36,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4142865",
+    "designId": "32062",
+    "blItemNo": "32062",
+    "qty": 4,
+    "colour": "Bright Red",
+    "ldrawColorCode": 4,
+    "ldrawColorName": "Red",
+    "colorHex": "#B40000",
+    "category": "Connectors",
+    "elementName": "2M CROSS AXLE W. GROOVE",
+    "ldrawDescription": "Technic Axle  2 Notched",
+    "datFile": "32062.dat",
+    "studioDiskPath": "parts/32062.dat",
+    "imageUrl": "https://images.brickset.com/parts/4142865.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -6,
+      "minZ": -6,
+      "maxX": 20,
+      "maxY": 6,
+      "maxZ": 6,
+      "sizeX": 40,
+      "sizeY": 12,
+      "sizeZ": 12
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4544151",
+    "designId": "85546",
+    "blItemNo": "x90",
+    "qty": 2,
+    "colour": "Bright Yellow",
+    "ldrawColorCode": 14,
+    "ldrawColorName": "Yellow",
+    "colorHex": "#FAC80A",
+    "category": "Cables, Hoses & Strings",
+    "elementName": "V-BELT Ã˜33, YELLOW",
+    "ldrawDescription": "Rubber Belt Round 33 /  1.6",
+    "datFile": "85546.dat",
+    "studioDiskPath": "parts/85546.dat",
+    "imageUrl": "https://images.brickset.com/parts/4544151.jpg",
+    "bbox": {
+      "minX": -43.16,
+      "minY": -43.16,
+      "minZ": -1.91,
+      "maxX": 43.16,
+      "maxY": 43.16,
+      "maxZ": 1.91,
+      "sizeX": 86.32,
+      "sizeY": 86.32,
+      "sizeZ": 3.82
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6271167",
+    "designId": "42136",
+    "blItemNo": "4265c",
+    "qty": 4,
+    "colour": "Bright Yellow",
+    "ldrawColorCode": 14,
+    "ldrawColorName": "Yellow",
+    "colorHex": "#FAC80A",
+    "category": "Connectors",
+    "elementName": "1/2 BUSH",
+    "ldrawDescription": "Technic Bush 1/2 Smooth with Axle Hole Semi-Reduced",
+    "datFile": "32123b.dat",
+    "studioDiskPath": "parts/32123b.dat",
+    "imageUrl": "https://images.brickset.com/parts/6271167.jpg",
+    "bbox": {
+      "minX": -9,
+      "minY": -9,
+      "minZ": -5,
+      "maxX": 9,
+      "maxY": 9,
+      "maxZ": 5,
+      "sizeX": 18,
+      "sizeY": 18,
+      "sizeZ": 10
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        -5
+      ]
+    ]
+  },
+  {
+    "elementId": "4537925",
+    "designId": "3040",
+    "blItemNo": "3040",
+    "qty": 4,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 1X2/45Â°",
+    "ldrawDescription": "Slope Brick 45  2 x  1",
+    "datFile": "3040b.dat",
+    "studioDiskPath": "parts/3040b.dat",
+    "imageUrl": "https://images.brickset.com/parts/4537925.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4537928",
+    "designId": "50950",
+    "blItemNo": "50950",
+    "qty": 2,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "BRICK W/BOW 1/3",
+    "ldrawDescription": "Slope Brick Curved  3 x  1",
+    "datFile": "50950.dat",
+    "studioDiskPath": "parts/50950.dat",
+    "imageUrl": "https://images.brickset.com/parts/4537928.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": 0,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 30,
+      "sizeX": 20,
+      "sizeY": 24,
+      "sizeZ": 60
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6116514",
+    "designId": "32059",
+    "blItemNo": "32059",
+    "qty": 2,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Plates",
+    "elementName": "PLATE 4X6 26 DEGREES",
+    "ldrawDescription": "Plate  4 x  6 without Corners",
+    "datFile": "32059.dat",
+    "studioDiskPath": "parts/32059.dat",
+    "imageUrl": "https://images.brickset.com/parts/6116514.jpg",
+    "bbox": {
+      "minX": -60,
+      "minY": -4,
+      "minZ": -40,
+      "maxX": 60,
+      "maxY": 8,
+      "maxZ": 40,
+      "sizeX": 120,
+      "sizeY": 12,
+      "sizeZ": 80
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -50,
+        0,
+        10
+      ],
+      [
+        -50,
+        0,
+        30
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -30,
+        0,
+        30
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        30
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        30
+      ],
+      [
+        30,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        30
+      ],
+      [
+        50,
+        0,
+        10
+      ],
+      [
+        50,
+        0,
+        30
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6132372",
+    "designId": "3700",
+    "blItemNo": "3700",
+    "qty": 4,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "TECHNIC BRICK 1X2, Ã˜4.9",
+    "ldrawDescription": "Technic Brick  1 x  2 with Hole",
+    "datFile": "3700.dat",
+    "studioDiskPath": "parts/3700.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132372.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 2,
+    "holes": [
+      [
+        0,
+        10,
+        -10
+      ],
+      [
+        0,
+        10,
+        10
+      ]
+    ]
+  },
+  {
+    "elementId": "6132373",
+    "designId": "3701",
+    "blItemNo": "3701",
+    "qty": 4,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "TECHNIC BRICK 1X4, Ã˜4,9",
+    "ldrawDescription": "Technic Brick  1 x  4 with Holes",
+    "datFile": "3701.dat",
+    "studioDiskPath": "parts/3701.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132373.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 40,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 80,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 6,
+    "holes": [
+      [
+        -20,
+        10,
+        -10
+      ],
+      [
+        -20,
+        10,
+        10
+      ],
+      [
+        0,
+        10,
+        -10
+      ],
+      [
+        0,
+        10,
+        10
+      ],
+      [
+        20,
+        10,
+        -10
+      ],
+      [
+        20,
+        10,
+        10
+      ]
+    ]
+  },
+  {
+    "elementId": "6132375",
+    "designId": "3702",
+    "blItemNo": "3702",
+    "qty": 2,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "TECHNIC BRICK 1X8",
+    "ldrawDescription": "Technic Brick  1 x  8 with Holes",
+    "datFile": "3702.dat",
+    "studioDiskPath": "parts/3702.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132375.jpg",
+    "bbox": {
+      "minX": -80,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 80,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 160,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 8,
+    "studs": [
+      [
+        -70,
+        0,
+        0
+      ],
+      [
+        -50,
+        0,
+        0
+      ],
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ],
+      [
+        50,
+        0,
+        0
+      ],
+      [
+        70,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 12,
+    "holes": [
+      [
+        -40,
+        10,
+        -10
+      ],
+      [
+        -40,
+        10,
+        10
+      ],
+      [
+        -20,
+        10,
+        -10
+      ],
+      [
+        -20,
+        10,
+        10
+      ],
+      [
+        0,
+        10,
+        -10
+      ],
+      [
+        0,
+        10,
+        10
+      ],
+      [
+        20,
+        10,
+        -10
+      ],
+      [
+        20,
+        10,
+        10
+      ],
+      [
+        40,
+        10,
+        -10
+      ],
+      [
+        40,
+        10,
+        10
+      ],
+      [
+        60,
+        10,
+        -10
+      ],
+      [
+        60,
+        10,
+        10
+      ]
+    ]
+  },
+  {
+    "elementId": "6132377",
+    "designId": "3895",
+    "blItemNo": "3895",
+    "qty": 2,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "TECHNIC BRICK 1X12, Ø4,9",
+    "ldrawDescription": "Technic Brick  1 x 12 with Holes",
+    "datFile": "3895.dat",
+    "studioDiskPath": "parts/3895.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132377.jpg",
+    "bbox": {
+      "minX": -120,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 120,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 240,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -110,
+        0,
+        0
+      ],
+      [
+        -90,
+        0,
+        0
+      ],
+      [
+        -70,
+        0,
+        0
+      ],
+      [
+        -50,
+        0,
+        0
+      ],
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ],
+      [
+        50,
+        0,
+        0
+      ],
+      [
+        70,
+        0,
+        0
+      ],
+      [
+        90,
+        0,
+        0
+      ],
+      [
+        110,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 12,
+    "holes": [
+      [
+        0,
+        10,
+        -10
+      ],
+      [
+        0,
+        10,
+        10
+      ],
+      [
+        20,
+        10,
+        -10
+      ],
+      [
+        20,
+        10,
+        10
+      ],
+      [
+        40,
+        10,
+        -10
+      ],
+      [
+        40,
+        10,
+        10
+      ],
+      [
+        60,
+        10,
+        -10
+      ],
+      [
+        60,
+        10,
+        10
+      ],
+      [
+        80,
+        10,
+        -10
+      ],
+      [
+        80,
+        10,
+        10
+      ],
+      [
+        100,
+        10,
+        -10
+      ],
+      [
+        100,
+        10,
+        10
+      ]
+    ]
+  },
+  {
+    "elementId": "6132379",
+    "designId": "3703",
+    "blItemNo": "3703",
+    "qty": 2,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "TECHNIC BRICK 1X16, Ø4,9",
+    "ldrawDescription": "Technic Brick  1 x 16 with Holes",
+    "datFile": "3703.dat",
+    "studioDiskPath": "parts/3703.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132379.jpg",
+    "bbox": {
+      "minX": -160,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 160,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 320,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -70,
+        0,
+        0
+      ],
+      [
+        -50,
+        0,
+        0
+      ],
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ],
+      [
+        50,
+        0,
+        0
+      ],
+      [
+        70,
+        0,
+        0
+      ],
+      [
+        90,
+        0,
+        0
+      ],
+      [
+        110,
+        0,
+        0
+      ],
+      [
+        130,
+        0,
+        0
+      ],
+      [
+        150,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 12,
+    "holes": [
+      [
+        20,
+        10,
+        -10
+      ],
+      [
+        20,
+        10,
+        10
+      ],
+      [
+        40,
+        10,
+        -10
+      ],
+      [
+        40,
+        10,
+        10
+      ],
+      [
+        60,
+        10,
+        -10
+      ],
+      [
+        60,
+        10,
+        10
+      ],
+      [
+        80,
+        10,
+        -10
+      ],
+      [
+        80,
+        10,
+        10
+      ],
+      [
+        100,
+        10,
+        -10
+      ],
+      [
+        100,
+        10,
+        10
+      ],
+      [
+        120,
+        10,
+        -10
+      ],
+      [
+        120,
+        10,
+        10
+      ]
+    ]
+  },
+  {
+    "elementId": "6138622",
+    "designId": "4287",
+    "blItemNo": "4287",
+    "qty": 4,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 1X3/25° INV.",
+    "ldrawDescription": "Slope Brick 33  3 x  1 Inverted with Notch and Thick Front",
+    "datFile": "4287a.dat",
+    "studioDiskPath": "parts/4287a.dat",
+    "imageUrl": "https://images.brickset.com/parts/6138622.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -50,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 60
+    },
+    "studCount": 3,
+    "studs": [
+      [
+        0,
+        2,
+        -40
+      ],
+      [
+        0,
+        12,
+        -20
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6139693",
+    "designId": "42022",
+    "blItemNo": "42022",
+    "qty": 4,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Bricks",
+    "elementName": "BRICK 1X6 W/BOW",
+    "ldrawDescription": "Slope Brick Curved  6 x  1",
+    "datFile": "42022.dat",
+    "studioDiskPath": "parts/42022.dat",
+    "imageUrl": "https://images.brickset.com/parts/6139693.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -100,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 120
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        0,
+        0,
+        -10
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6262901",
+    "designId": "42156",
+    "blItemNo": "32192",
+    "qty": 2,
+    "colour": "Bright Yellowish Green",
+    "ldrawColorCode": 27,
+    "ldrawColorName": "Lime",
+    "colorHex": "#A5CA18",
+    "category": "Connectors",
+    "elementName": "ANGLE ELEMENT 135 DEG. [4]",
+    "ldrawDescription": "Technic Angle Connector #4 (135 degree)",
+    "datFile": "32192.dat",
+    "studioDiskPath": "parts/32192.dat",
+    "imageUrl": "https://images.brickset.com/parts/6262901.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -27.38,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 9,
+      "maxZ": 27.38,
+      "sizeX": 20,
+      "sizeY": 36.38,
+      "sizeZ": 57.38
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 3,
+    "holes": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "4239891",
+    "designId": "32012",
+    "blItemNo": "32012",
+    "qty": 1,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Miscellaneous",
+    "elementName": "BOBBIN",
+    "ldrawDescription": "Technic Reel  2.5 x  2",
+    "datFile": "32012.dat",
+    "studioDiskPath": "parts/32012.dat",
+    "imageUrl": "https://images.brickset.com/parts/4239891.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -25,
+      "minZ": -25,
+      "maxX": 20,
+      "maxY": 25,
+      "maxZ": 25,
+      "sizeX": 40,
+      "sizeY": 50,
+      "sizeZ": 50
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4497253",
+    "designId": "57909",
+    "blItemNo": "57909b",
+    "qty": 2,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Bricks",
+    "elementName": "BRICK 2X2 W. BALL Ã˜ 10.2",
+    "ldrawDescription": "Brick  2 x  2 with Ball Joint and Axlehole",
+    "datFile": "57909.dat",
+    "studioDiskPath": "parts/57909.dat",
+    "imageUrl": "https://images.brickset.com/parts/4497253.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 52.81,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 72.81,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "6055313",
+    "designId": "15535",
+    "blItemNo": "15535",
+    "qty": 2,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Plates",
+    "elementName": "FLAT TILE 2X2 ROUND W. HOLE Ã˜4.85",
+    "ldrawDescription": "Tile  2 x  2 Round with Hole",
+    "datFile": "15535.dat",
+    "studioDiskPath": "parts/15535.dat",
+    "imageUrl": "https://images.brickset.com/parts/6055313.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": 0,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 8,
+      "sizeZ": 40
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6178919",
+    "designId": "31493",
+    "blItemNo": "32064",
+    "qty": 4,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Bricks",
+    "elementName": "BRICK 1X2 WITH CROSS HOLE",
+    "ldrawDescription": "Technic Brick  1 x  2 with Axlehole with Open Sides and Stud Blocker",
+    "datFile": "32064a.dat",
+    "studioDiskPath": "parts/32064a.dat",
+    "imageUrl": "https://images.brickset.com/parts/6178919.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6258887",
+    "designId": "39759",
+    "blItemNo": "30104",
+    "qty": 2,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Cables, Hoses & Strings",
+    "elementName": "CHAIN 16 M",
+    "ldrawDescription": "Minifig Chain 17L (Complete)",
+    "datFile": "30104.dat",
+    "studioDiskPath": "parts/30104.dat",
+    "imageUrl": "https://images.brickset.com/parts/6258887.jpg",
+    "bbox": {
+      "minX": -8,
+      "minY": -4,
+      "minZ": -8,
+      "maxX": 8,
+      "maxY": 8,
+      "maxZ": 328,
+      "sizeX": 16,
+      "sizeY": 12,
+      "sizeZ": 336
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        320
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6012451",
+    "designId": "10928",
+    "blItemNo": "10928",
+    "qty": 4,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Vehicles & Transportation",
+    "elementName": "GEAR WHEEL T=8, M=1",
+    "ldrawDescription": "Technic Gear  8 Tooth Reinforced",
+    "datFile": "10928.dat",
+    "studioDiskPath": "parts/10928.dat",
+    "imageUrl": "https://images.brickset.com/parts/6012451.jpg",
+    "bbox": {
+      "minX": -12.43,
+      "minY": -12.43,
+      "minZ": -10,
+      "maxX": 12.43,
+      "maxY": 12.43,
+      "maxZ": 10,
+      "sizeX": 24.86,
+      "sizeY": 24.86,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        -10
+      ]
+    ]
+  },
+  {
+    "elementId": "6083620",
+    "designId": "87083",
+    "blItemNo": "87083",
+    "qty": 2,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Connectors",
+    "elementName": "CROSS AXLE 4M WITH END STOP",
+    "ldrawDescription": "Technic Axle  4 with Stop",
+    "datFile": "87083.dat",
+    "studioDiskPath": "parts/87083.dat",
+    "imageUrl": "https://images.brickset.com/parts/6083620.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -8,
+      "minZ": -8,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 8,
+      "sizeX": 80,
+      "sizeY": 16,
+      "sizeZ": 16
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6133119",
+    "designId": "24505",
+    "blItemNo": "3648",
+    "qty": 2,
+    "colour": "Dark Stone Grey",
+    "ldrawColorCode": 72,
+    "ldrawColorName": "Dark_Bluish_Grey",
+    "colorHex": "#646464",
+    "category": "Vehicles & Transportation",
+    "elementName": "GEAR WHEEL Z24",
+    "ldrawDescription": "Technic Gear 24 Tooth with Single Axle Hole",
+    "datFile": "3648b.dat",
+    "studioDiskPath": "parts/3648b.dat",
+    "imageUrl": "https://images.brickset.com/parts/6133119.jpg",
+    "bbox": {
+      "minX": -32.39,
+      "minY": -32.39,
+      "minZ": -9.63,
+      "maxX": 32.39,
+      "maxY": 32.39,
+      "maxZ": 9.63,
+      "sizeX": 64.78,
+      "sizeY": 64.78,
+      "sizeZ": 19.26
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6024286",
+    "designId": "85984",
+    "blItemNo": "85984",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 1 X 2 X 2/3, ABS",
+    "ldrawDescription": "Slope Brick 31  1 x  2 x  0.667",
+    "datFile": "85984.dat",
+    "studioDiskPath": "parts/85984.dat",
+    "imageUrl": "https://images.brickset.com/parts/6024286.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -15.6,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 0,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 15.6,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6100027",
+    "designId": "3001",
+    "blItemNo": "3001",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Bricks",
+    "elementName": "BRICK 2X4",
+    "ldrawDescription": "Brick  2 x  4",
+    "datFile": "3001.dat",
+    "studioDiskPath": "parts/3001.dat",
+    "imageUrl": "https://images.brickset.com/parts/6100027.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 40,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 80,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 8,
+    "studs": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6105957",
+    "designId": "18746",
+    "blItemNo": "18746",
+    "qty": 2,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Minifigure Accessories",
+    "elementName": "MINI FIGURE SNOW BOARD",
+    "ldrawDescription": "Minifig Snowboard  2 x  6",
+    "datFile": "18746.dat",
+    "studioDiskPath": "parts/18746.dat",
+    "imageUrl": "https://images.brickset.com/parts/6105957.jpg",
+    "bbox": {
+      "minX": -16.16,
+      "minY": -5.06,
+      "minZ": -59.27,
+      "maxX": 16.16,
+      "maxY": 8,
+      "maxZ": 59.27,
+      "sizeX": 32.32,
+      "sizeY": 13.06,
+      "sizeZ": 118.54
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        0,
+        0,
+        -10
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6131583",
+    "designId": "4286",
+    "blItemNo": "4286",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 1X3/25Â°",
+    "ldrawDescription": "Slope Brick 33  3 x  1",
+    "datFile": "4286.dat",
+    "studioDiskPath": "parts/4286.dat",
+    "imageUrl": "https://images.brickset.com/parts/6131583.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -50,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 60
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6132408",
+    "designId": "3709",
+    "blItemNo": "3709b",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Plates",
+    "elementName": "PLATE 2X4, 3XÃ˜4.9",
+    "ldrawDescription": "Technic Plate  2 x  4 with Holes",
+    "datFile": "3709b.dat",
+    "studioDiskPath": "parts/3709b.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132408.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 80,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 8,
+    "studs": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6132409",
+    "designId": "32001",
+    "blItemNo": "32001",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Plates",
+    "elementName": "PLATE 2X6 W. HOLES",
+    "ldrawDescription": "Technic Plate  2 x  6 with Holes",
+    "datFile": "32001.dat",
+    "studioDiskPath": "parts/32001.dat",
+    "imageUrl": "https://images.brickset.com/parts/6132409.jpg",
+    "bbox": {
+      "minX": -60,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 60,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 120,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -50,
+        0,
+        -10
+      ],
+      [
+        -50,
+        0,
+        10
+      ],
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ],
+      [
+        50,
+        0,
+        -10
+      ],
+      [
+        50,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6136455",
+    "designId": "3665",
+    "blItemNo": "3665",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 1X2 INV.",
+    "ldrawDescription": "Slope Brick 45  2 x  1 Inverted without Inner Stopper Ring",
+    "datFile": "3665a.dat",
+    "studioDiskPath": "UnOfficial/parts/3665a.dat",
+    "imageUrl": "https://images.brickset.com/parts/6136455.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        0,
+        4,
+        -20
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6071608",
+    "designId": "32474",
+    "blItemNo": "32474",
+    "qty": 4,
+    "colour": "Flame Yellowish Orange",
+    "ldrawColorCode": 191,
+    "ldrawColorName": "Bright_Light_Orange",
+    "colorHex": "#FCAC00",
+    "category": "Technic Beams",
+    "elementName": "BALL 10.2, W/ CROSS HOLE",
+    "ldrawDescription": "Technic Ball Joint with Axlehole Blind",
+    "datFile": "32474.dat",
+    "studioDiskPath": "parts/32474.dat",
+    "imageUrl": "https://images.brickset.com/parts/6071608.jpg",
+    "bbox": {
+      "minX": -12.75,
+      "minY": -12.75,
+      "minZ": -12.75,
+      "maxX": 12.75,
+      "maxY": 9.25,
+      "maxZ": 12.75,
+      "sizeX": 25.5,
+      "sizeY": 22,
+      "sizeZ": 25.5
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        5.3,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "4625629",
+    "designId": "3001",
+    "blItemNo": "3001",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Bricks",
+    "elementName": "BRICK 2X4",
+    "ldrawDescription": "Brick  2 x  4",
+    "datFile": "3001.dat",
+    "studioDiskPath": "parts/3001.dat",
+    "imageUrl": "https://images.brickset.com/parts/4625629.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 40,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 80,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 8,
+    "studs": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4649741",
+    "designId": "3069",
+    "blItemNo": "3069",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Plates",
+    "elementName": "FLAT TILE 1X2",
+    "ldrawDescription": "Tile  1 x  2 with Groove",
+    "datFile": "3069b.dat",
+    "studioDiskPath": "parts/3069b.dat",
+    "imageUrl": "https://images.brickset.com/parts/4649741.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": 0,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 8,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4653970",
+    "designId": "3003",
+    "blItemNo": "3003",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Bricks",
+    "elementName": "BRICK 2X2",
+    "ldrawDescription": "Brick  2 x  2",
+    "datFile": "3003.dat",
+    "studioDiskPath": "parts/3003.dat",
+    "imageUrl": "https://images.brickset.com/parts/4653970.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6036238",
+    "designId": "3010",
+    "blItemNo": "3010",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Bricks",
+    "elementName": "BRICK 1X4",
+    "ldrawDescription": "Brick  1 x  4",
+    "datFile": "3010.dat",
+    "studioDiskPath": "parts/3010.dat",
+    "imageUrl": "https://images.brickset.com/parts/6036238.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 40,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 80,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6092674",
+    "designId": "3004",
+    "blItemNo": "3004",
+    "qty": 6,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Bricks",
+    "elementName": "BRICK 1X2",
+    "ldrawDescription": "Brick  1 x  2",
+    "datFile": "3004.dat",
+    "studioDiskPath": "parts/3004.dat",
+    "imageUrl": "https://images.brickset.com/parts/6092674.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6097093",
+    "designId": "93273",
+    "blItemNo": "93273",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Bricks",
+    "elementName": "PLATE W. BOW 1X4X2/3",
+    "ldrawDescription": "Slope Brick Curved  4 x  1 Double",
+    "datFile": "93273.dat",
+    "studioDiskPath": "parts/93273.dat",
+    "imageUrl": "https://images.brickset.com/parts/6097093.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -16,
+      "minZ": -40,
+      "maxX": 10,
+      "maxY": 0,
+      "maxZ": 40,
+      "sizeX": 20,
+      "sizeY": 16,
+      "sizeZ": 80
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6102828",
+    "designId": "60474",
+    "blItemNo": "60474",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Plates",
+    "elementName": "PLATE 4X4 ROUND W. SNAP",
+    "ldrawDescription": "Plate  4 x  4 Round with Hole and Snapstud",
+    "datFile": "60474.dat",
+    "studioDiskPath": "parts/60474.dat",
+    "imageUrl": "https://images.brickset.com/parts/6102828.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -40,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 40,
+      "sizeX": 80,
+      "sizeY": 12,
+      "sizeZ": 80
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -30
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        30
+      ],
+      [
+        10,
+        0,
+        -30
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        30
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6261392",
+    "designId": "42128",
+    "blItemNo": "32016",
+    "qty": 2,
+    "colour": "Medium Azur",
+    "ldrawColorCode": 322,
+    "ldrawColorName": "Medium_Azure",
+    "colorHex": "#68C3E2",
+    "category": "Connectors",
+    "elementName": "ANGLE ELEMENT, 157,5 DEGR. [3]",
+    "ldrawDescription": "Technic Angle Connector #3 (157.5 degree)",
+    "datFile": "32016.dat",
+    "studioDiskPath": "parts/32016.dat",
+    "imageUrl": "https://images.brickset.com/parts/6261392.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -19.54,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 9,
+      "maxZ": 31.06,
+      "sizeX": 20,
+      "sizeY": 28.54,
+      "sizeZ": 61.06
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 3,
+    "holes": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "4211419",
+    "designId": "3176",
+    "blItemNo": "3176",
+    "qty": 1,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Plates",
+    "elementName": "COUPLING PLATE 2X2",
+    "ldrawDescription": "Plate  3 x  2 with Hole",
+    "datFile": "3176.dat",
+    "studioDiskPath": "parts/3176.dat",
+    "imageUrl": "https://images.brickset.com/parts/4211419.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -40,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 12,
+      "sizeZ": 60
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4211481",
+    "designId": "4162",
+    "blItemNo": "4162",
+    "qty": 4,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Plates",
+    "elementName": "FLAT TILE 1X8",
+    "ldrawDescription": "Tile  1 x  8",
+    "datFile": "4162.dat",
+    "studioDiskPath": "parts/4162.dat",
+    "imageUrl": "https://images.brickset.com/parts/4211481.jpg",
+    "bbox": {
+      "minX": -80,
+      "minY": 0,
+      "minZ": -10,
+      "maxX": 80,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 160,
+      "sizeY": 8,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4515374",
+    "designId": "60481",
+    "blItemNo": "60481",
+    "qty": 4,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Bricks",
+    "elementName": "ROOF TILE 2X1X2",
+    "ldrawDescription": "Slope Brick 65  2 x  1 x  2",
+    "datFile": "60481.dat",
+    "studioDiskPath": "parts/60481.dat",
+    "imageUrl": "https://images.brickset.com/parts/4515374.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 48,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 52,
+      "sizeZ": 40
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4612621",
+    "designId": "64799",
+    "blItemNo": "64799",
+    "qty": 2,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Plates",
+    "elementName": "FRAME PLATE 4X4",
+    "ldrawDescription": "Plate  4 x  4 with Open Centre  2 x  2",
+    "datFile": "64799.dat",
+    "studioDiskPath": "parts/64799.dat",
+    "imageUrl": "https://images.brickset.com/parts/4612621.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -40,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 40,
+      "sizeX": 80,
+      "sizeY": 12,
+      "sizeZ": 80
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -30,
+        0,
+        -30
+      ],
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -30,
+        0,
+        30
+      ],
+      [
+        -10,
+        0,
+        -30
+      ],
+      [
+        -10,
+        0,
+        30
+      ],
+      [
+        10,
+        0,
+        -30
+      ],
+      [
+        10,
+        0,
+        30
+      ],
+      [
+        30,
+        0,
+        -30
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        30
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4211805",
+    "designId": "44294",
+    "blItemNo": "44294",
+    "qty": 2,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Connectors",
+    "elementName": "CROSS AXLE 7M",
+    "ldrawDescription": "Technic Axle  7",
+    "datFile": "44294.dat",
+    "studioDiskPath": "parts/44294.dat",
+    "imageUrl": "https://images.brickset.com/parts/4211805.jpg",
+    "bbox": {
+      "minX": -70,
+      "minY": -6,
+      "minZ": -6,
+      "maxX": 70,
+      "maxY": 6,
+      "maxZ": 6,
+      "sizeX": 140,
+      "sizeY": 12,
+      "sizeZ": 12
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4211815",
+    "designId": "4519",
+    "blItemNo": "4519",
+    "qty": 2,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Connectors",
+    "elementName": "CROSS AXLE 3M",
+    "ldrawDescription": "Technic Axle  3",
+    "datFile": "4519.dat",
+    "studioDiskPath": "parts/4519.dat",
+    "imageUrl": "https://images.brickset.com/parts/4211815.jpg",
+    "bbox": {
+      "minX": -30,
+      "minY": -6,
+      "minZ": -6,
+      "maxX": 30,
+      "maxY": 6,
+      "maxZ": 6,
+      "sizeX": 60,
+      "sizeY": 12,
+      "sizeZ": 12
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4512360",
+    "designId": "59443",
+    "blItemNo": "6538c",
+    "qty": 2,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Connectors",
+    "elementName": "CROSS AXLE, EXTENSION, 2M",
+    "ldrawDescription": "Technic Axle Joiner Inline Smooth",
+    "datFile": "59443.dat",
+    "studioDiskPath": "parts/59443.dat",
+    "imageUrl": "https://images.brickset.com/parts/4512360.jpg",
+    "bbox": {
+      "minX": -8.5,
+      "minY": -8.72,
+      "minZ": -20,
+      "maxX": 8.5,
+      "maxY": 8.72,
+      "maxZ": 20,
+      "sizeX": 17,
+      "sizeY": 17.44,
+      "sizeZ": 40
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 2,
+    "holes": [
+      [
+        0,
+        0,
+        -20
+      ],
+      [
+        0,
+        0,
+        20
+      ]
+    ]
+  },
+  {
+    "elementId": "6185471",
+    "designId": "32905",
+    "blItemNo": "32905",
+    "qty": 1,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Vehicles & Transportation",
+    "elementName": "WORM GEAR, 2 MODULE, FOR GEAR WHEEL",
+    "ldrawDescription": "32905",
+    "datFile": "32905.dat",
+    "studioDiskPath": "UnOfficial/parts/32905.dat",
+    "imageUrl": "https://images.brickset.com/parts/6185471.jpg",
+    "bbox": {
+      "minX": -12.49,
+      "minY": -24.93,
+      "minZ": -19.64,
+      "maxX": 12.49,
+      "maxY": 0,
+      "maxZ": 19.64,
+      "sizeX": 24.98,
+      "sizeY": 24.93,
+      "sizeZ": 39.28
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6275844",
+    "designId": "42798",
+    "blItemNo": "3713",
+    "qty": 4,
+    "colour": "Medium Stone Grey",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Connectors",
+    "elementName": "BUSH FOR CROSS AXLE",
+    "ldrawDescription": "Technic Bush with Two Flanges",
+    "datFile": "3713.dat",
+    "studioDiskPath": "parts/3713.dat",
+    "imageUrl": "https://images.brickset.com/parts/6275844.jpg",
+    "bbox": {
+      "minX": -9,
+      "minY": -9,
+      "minZ": -10,
+      "maxX": 9,
+      "maxY": 9,
+      "maxZ": 10,
+      "sizeX": 18,
+      "sizeY": 18,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6321770",
+    "designId": "44865",
+    "blItemNo": "44865",
+    "qty": 4,
+    "colour": "Multicombination",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#969696",
+    "category": "Bricks",
+    "elementName": "BRICK 1X2 W. HORIZONTAL SNAP",
+    "ldrawDescription": "Brick, Modified 1 x 2 with Pin and Bottom Stud Holder",
+    "datFile": "44865.dat",
+    "studioDiskPath": "UnOfficial/parts/44865.dat",
+    "imageUrl": "https://images.brickset.com/parts/6321770.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -30,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6254290",
+    "designId": "28698",
+    "blItemNo": "6588",
+    "qty": 1,
+    "colour": "Transparent",
+    "ldrawColorCode": 47,
+    "ldrawColorName": "Trans_Clear",
+    "colorHex": "#FCFCFC",
+    "category": "Vehicles & Transportation",
+    "elementName": "WORM GEAR BLOCK, TRANSP.",
+    "ldrawDescription": "Technic Gearbox  2 x  4 x  3 & 1/3",
+    "datFile": "6588.dat",
+    "studioDiskPath": "parts/6588.dat",
+    "imageUrl": "https://images.brickset.com/parts/6254290.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -40,
+      "minZ": -20,
+      "maxX": 40,
+      "maxY": 40,
+      "maxZ": 20,
+      "sizeX": 80,
+      "sizeY": 80,
+      "sizeZ": 40
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 10,
+    "holes": [
+      [
+        -40,
+        -22,
+        0
+      ],
+      [
+        -30,
+        18,
+        0
+      ],
+      [
+        -20,
+        -22,
+        -20
+      ],
+      [
+        -20,
+        -22,
+        20
+      ],
+      [
+        0,
+        -22,
+        -20
+      ],
+      [
+        0,
+        -22,
+        20
+      ],
+      [
+        20,
+        -22,
+        -20
+      ],
+      [
+        20,
+        -22,
+        20
+      ],
+      [
+        30,
+        18,
+        0
+      ],
+      [
+        40,
+        -22,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "6238046",
+    "designId": "35390",
+    "blItemNo": "35390",
+    "qty": 2,
+    "colour": "Transparent Green",
+    "ldrawColorCode": 34,
+    "ldrawColorName": "Trans_Green",
+    "colorHex": "#237841",
+    "category": "Bricks",
+    "elementName": "ROUND BRICK 1X1",
+    "ldrawDescription": "=Brick  1 x  1 Round with Hollow Stud",
+    "datFile": "35390.dat",
+    "studioDiskPath": "UnOfficial/parts/35390.dat",
+    "imageUrl": "https://images.brickset.com/parts/6238046.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6045980",
+    "designId": "92013",
+    "blItemNo": "92013",
+    "qty": 4,
+    "colour": "Transparent Light Blue",
+    "ldrawColorCode": 43,
+    "ldrawColorName": "Trans_Light_Blue",
+    "colorHex": "#AEE9EF",
+    "category": "Bricks",
+    "elementName": "BRICK 2X2 W. CUP FOR BALL",
+    "ldrawDescription": "Brick  2 x  2 with Ball Socket Type 3 and Axlehole",
+    "datFile": "92013.dat",
+    "studioDiskPath": "parts/92013.dat",
+    "imageUrl": "https://images.brickset.com/parts/6045980.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 49.25,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 69.25,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6240378",
+    "designId": "35164",
+    "blItemNo": "42022",
+    "qty": 2,
+    "colour": "Transparent Light Blue",
+    "ldrawColorCode": 43,
+    "ldrawColorName": "Trans_Light_Blue",
+    "colorHex": "#AEE9EF",
+    "category": "Bricks",
+    "elementName": "BRICK 1X6, W/ BOW",
+    "ldrawDescription": "Slope Brick Curved  6 x  1",
+    "datFile": "42022.dat",
+    "studioDiskPath": "parts/42022.dat",
+    "imageUrl": "https://images.brickset.com/parts/6240378.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -100,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 120
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        0,
+        0,
+        -10
+      ],
+      [
+        0,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6273153",
+    "designId": "39223",
+    "blItemNo": "39223",
+    "qty": 4,
+    "colour": "Transparent Light Blue",
+    "ldrawColorCode": 43,
+    "ldrawColorName": "Trans_Light_Blue",
+    "colorHex": "#AEE9EF",
+    "category": "Bricks",
+    "elementName": "BRICK Ø16 W. CROSS",
+    "ldrawDescription": "Brick  2 x  2 Round Type 2",
+    "datFile": "6143.dat",
+    "studioDiskPath": "parts/6143.dat",
+    "imageUrl": "https://images.brickset.com/parts/6273153.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "6321351",
+    "designId": "65668",
+    "blItemNo": "4185",
+    "qty": 6,
+    "colour": "Transparent Light Blue",
+    "ldrawColorCode": 43,
+    "ldrawColorName": "Trans_Light_Blue",
+    "colorHex": "#AEE9EF",
+    "category": "Vehicles & Transportation",
+    "elementName": "WEDGE-BELT WHEEL Ø24",
+    "ldrawDescription": "Technic Wedge Belt Wheel",
+    "datFile": "4185.dat",
+    "studioDiskPath": "parts/4185.dat",
+    "imageUrl": "https://images.brickset.com/parts/6321351.jpg",
+    "bbox": {
+      "minX": -30,
+      "minY": -30,
+      "minZ": -5,
+      "maxX": 30,
+      "maxY": 30,
+      "maxZ": 5,
+      "sizeX": 60,
+      "sizeY": 60,
+      "sizeZ": 10
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6238673",
+    "designId": "35390",
+    "blItemNo": "35390",
+    "qty": 2,
+    "colour": "Transparent Red",
+    "ldrawColorCode": 36,
+    "ldrawColorName": "Trans_Red",
+    "colorHex": "#C91A09",
+    "category": "Bricks",
+    "elementName": "ROUND BRICK 1X1",
+    "ldrawDescription": "=Brick  1 x  1 Round with Hollow Stud",
+    "datFile": "35390.dat",
+    "studioDiskPath": "UnOfficial/parts/35390.dat",
+    "imageUrl": "https://images.brickset.com/parts/6238673.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6238674",
+    "designId": "35390",
+    "blItemNo": "35390",
+    "qty": 2,
+    "colour": "Transparent Yellow",
+    "ldrawColorCode": 46,
+    "ldrawColorName": "Trans_Yellow",
+    "colorHex": "#F5CD2F",
+    "category": "Bricks",
+    "elementName": "ROUND BRICK 1X1",
+    "ldrawDescription": "=Brick  1 x  1 Round with Hollow Stud",
+    "datFile": "35390.dat",
+    "studioDiskPath": "UnOfficial/parts/35390.dat",
+    "imageUrl": "https://images.brickset.com/parts/6238674.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 20
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "73737",
+    "designId": "73587",
+    "blItemNo": "4592c02",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Buildings & Furniture",
+    "elementName": "MINI ANTENNA WH/BLA.ASS",
+    "ldrawDescription": "~_Hinge Control Stick and Base (Complete) Black/Black (Obsolete)",
+    "datFile": "73587.dat",
+    "studioDiskPath": "parts/73587.dat",
+    "imageUrl": "https://images.brickset.com/parts/73737.jpg",
+    "bbox": {
+      "minX": -8,
+      "minY": -35.11,
+      "minZ": -8,
+      "maxX": 8,
+      "maxY": 8,
+      "maxZ": 16.71,
+      "sizeX": 16,
+      "sizeY": 43.11,
+      "sizeZ": 24.71
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "302301",
+    "designId": "3023",
+    "blItemNo": "3023",
+    "qty": 6,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "PLATE 1X2",
+    "ldrawDescription": "Plate  1 x  2",
+    "datFile": "3023.dat",
+    "studioDiskPath": "parts/3023.dat",
+    "imageUrl": "https://images.brickset.com/parts/302301.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 12,
+      "sizeZ": 20
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "366601",
+    "designId": "3666",
+    "blItemNo": "3666",
+    "qty": 4,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "PLATE 1X6",
+    "ldrawDescription": "Plate  1 x  6",
+    "datFile": "3666.dat",
+    "studioDiskPath": "parts/3666.dat",
+    "imageUrl": "https://images.brickset.com/parts/366601.jpg",
+    "bbox": {
+      "minX": -60,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 60,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 120,
+      "sizeY": 12,
+      "sizeZ": 20
+    },
+    "studCount": 6,
+    "studs": [
+      [
+        -50,
+        0,
+        0
+      ],
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ],
+      [
+        50,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "371001",
+    "designId": "3710",
+    "blItemNo": "3710",
+    "qty": 4,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "PLATE 1X4",
+    "ldrawDescription": "Plate  1 x  4",
+    "datFile": "3710.dat",
+    "studioDiskPath": "parts/3710.dat",
+    "imageUrl": "https://images.brickset.com/parts/371001.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 80,
+      "sizeY": 12,
+      "sizeZ": 20
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4250465",
+    "designId": "3743",
+    "blItemNo": "3743",
+    "qty": 4,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Vehicles & Transportation",
+    "elementName": "TOOTHED BAR M=1, Z=10",
+    "ldrawDescription": "Technic Gear Rack  1 x  4",
+    "datFile": "3743.dat",
+    "studioDiskPath": "parts/3743.dat",
+    "imageUrl": "https://images.brickset.com/parts/4250465.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -6,
+      "minZ": -10,
+      "maxX": 40,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 80,
+      "sizeY": 14,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4514842",
+    "designId": "60479",
+    "blItemNo": "60479",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "PLATE 1X12",
+    "ldrawDescription": "Plate  1 x 12",
+    "datFile": "60479.dat",
+    "studioDiskPath": "parts/60479.dat",
+    "imageUrl": "https://images.brickset.com/parts/4514842.jpg",
+    "bbox": {
+      "minX": -120,
+      "minY": -4,
+      "minZ": -10,
+      "maxX": 120,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 240,
+      "sizeY": 12,
+      "sizeZ": 20
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -110,
+        0,
+        0
+      ],
+      [
+        -90,
+        0,
+        0
+      ],
+      [
+        -70,
+        0,
+        0
+      ],
+      [
+        -50,
+        0,
+        0
+      ],
+      [
+        -30,
+        0,
+        0
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ],
+      [
+        30,
+        0,
+        0
+      ],
+      [
+        50,
+        0,
+        0
+      ],
+      [
+        70,
+        0,
+        0
+      ],
+      [
+        90,
+        0,
+        0
+      ],
+      [
+        110,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "4558952",
+    "designId": "87087",
+    "blItemNo": "87087",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Bricks",
+    "elementName": "BRICK 1X1 W. 1 KNOB",
+    "ldrawDescription": "Brick  1 x  1 with Stud on 1 Side",
+    "datFile": "87087.dat",
+    "studioDiskPath": "parts/87087.dat",
+    "imageUrl": "https://images.brickset.com/parts/4558952.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -4,
+      "minZ": -14,
+      "maxX": 10,
+      "maxY": 24,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 28,
+      "sizeZ": 24
+    },
+    "studCount": 2,
+    "studs": [
+      [
+        0,
+        10,
+        -10
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6060734",
+    "designId": "16424",
+    "blItemNo": "4150pb148",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "ROUND TILE 2X2 NO. '1003'",
+    "ldrawDescription": "Tile  2 x  2 Round with Round Underside Stud and Black Eye Pattern",
+    "datFile": "14769p01.dat",
+    "studioDiskPath": "parts/14769p01.dat",
+    "imageUrl": "https://images.brickset.com/parts/6060734.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": 0,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 8,
+      "sizeZ": 40
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6092256",
+    "designId": "55982",
+    "blItemNo": "55982",
+    "qty": 6,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Vehicles & Transportation",
+    "elementName": "RIM WIDE 18x14 W. CROSS Ø4.8",
+    "ldrawDescription": "Wheel Rim 14 x 18 with Axlehole",
+    "datFile": "55982.dat",
+    "studioDiskPath": "parts/55982.dat",
+    "imageUrl": "https://images.brickset.com/parts/6092256.jpg",
+    "bbox": {
+      "minX": -21,
+      "minY": -21,
+      "minZ": -17,
+      "maxX": 21,
+      "maxY": 21,
+      "maxZ": 20,
+      "sizeX": 42,
+      "sizeY": 42,
+      "sizeZ": 37
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 1,
+    "holes": [
+      [
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  {
+    "elementId": "6093053",
+    "designId": "18674",
+    "blItemNo": "18674",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "PLATE ROUND W. 1 KNOB",
+    "ldrawDescription": "Plate  2 x  2 Round with  1 Centre Stud",
+    "datFile": "18674.dat",
+    "studioDiskPath": "parts/18674.dat",
+    "imageUrl": "https://images.brickset.com/parts/6093053.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 20,
+      "maxY": 8,
+      "maxZ": 20,
+      "sizeX": 40,
+      "sizeY": 12,
+      "sizeZ": 40
+    },
+    "studCount": 1,
+    "studs": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6117940",
+    "designId": "21712",
+    "blItemNo": "44728",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "ANGLE PLATE 1X2 / 2X2",
+    "ldrawDescription": "Bracket  1 x  2 -  2 x  2",
+    "datFile": "44728.dat",
+    "studioDiskPath": "parts/44728.dat",
+    "imageUrl": "https://images.brickset.com/parts/6117940.jpg",
+    "bbox": {
+      "minX": -20,
+      "minY": -4,
+      "minZ": -18,
+      "maxX": 20,
+      "maxY": 40,
+      "maxZ": 10,
+      "sizeX": 40,
+      "sizeY": 44,
+      "sizeZ": 28
+    },
+    "studCount": 6,
+    "studs": [
+      [
+        -10,
+        10,
+        -14
+      ],
+      [
+        -10,
+        30,
+        -14
+      ],
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        10,
+        10,
+        -14
+      ],
+      [
+        10,
+        30,
+        -14
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6257893",
+    "designId": "19071",
+    "blItemNo": "19071",
+    "qty": 1,
+    "colour": "White",
+    "ldrawColorCode": 71,
+    "ldrawColorName": "Light_Bluish_Grey",
+    "colorHex": "#F4F4F4",
+    "category": "Power Functions",
+    "elementName": "LPF2 SMART HUB 2 I/O 4X8X3",
+    "ldrawDescription": "Electric Power Functions 2.0 Hub with Battery Box",
+    "datFile": "19071c01.dat",
+    "studioDiskPath": "UnOfficial/parts/19071c01.dat",
+    "imageUrl": "https://images.brickset.com/parts/6257893.jpg",
+    "bbox": {
+      "minX": -60,
+      "minY": -4,
+      "minZ": -80,
+      "maxX": 60,
+      "maxY": 72,
+      "maxZ": 80,
+      "sizeX": 120,
+      "sizeY": 76,
+      "sizeZ": 160
+    },
+    "studCount": 12,
+    "studs": [
+      [
+        -30,
+        0,
+        30
+      ],
+      [
+        -30,
+        0,
+        50
+      ],
+      [
+        -10,
+        0,
+        30
+      ],
+      [
+        -10,
+        0,
+        50
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        30
+      ],
+      [
+        10,
+        0,
+        50
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        30
+      ],
+      [
+        30,
+        0,
+        50
+      ]
+    ],
+    "holeCount": 12,
+    "holes": [
+      [
+        -60,
+        34,
+        -20
+      ],
+      [
+        -60,
+        34,
+        0
+      ],
+      [
+        -60,
+        34,
+        20
+      ],
+      [
+        -50,
+        34,
+        -20
+      ],
+      [
+        -50,
+        34,
+        0
+      ],
+      [
+        -50,
+        34,
+        20
+      ],
+      [
+        50,
+        34,
+        -20
+      ],
+      [
+        50,
+        34,
+        0
+      ],
+      [
+        50,
+        34,
+        20
+      ],
+      [
+        60,
+        34,
+        -20
+      ],
+      [
+        60,
+        34,
+        0
+      ],
+      [
+        60,
+        34,
+        20
+      ]
+    ]
+  },
+  {
+    "elementId": "6284599",
+    "designId": "13360",
+    "blItemNo": "98138pb007",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Plates",
+    "elementName": "FLAT TILE 1X1 - ROUND 'NO. 8'",
+    "ldrawDescription": "Tile  1 x  1 Round with Eye Pattern",
+    "datFile": "98138p07.dat",
+    "studioDiskPath": "parts/98138p07.dat",
+    "imageUrl": "https://images.brickset.com/parts/6284599.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": 0,
+      "minZ": -10,
+      "maxX": 10,
+      "maxY": 8,
+      "maxZ": 10,
+      "sizeX": 20,
+      "sizeY": 8,
+      "sizeZ": 20
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6290182",
+    "designId": "21980",
+    "blItemNo": "21980",
+    "qty": 1,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Power Functions",
+    "elementName": "LPF2.0 MEDIUM MOTOR",
+    "ldrawDescription": "Electric Power Functions 2.0 Medium Motor",
+    "datFile": "21980.dat",
+    "studioDiskPath": "parts/21980.dat",
+    "imageUrl": "https://images.brickset.com/parts/6290182.jpg",
+    "bbox": {
+      "minX": -30,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 30,
+      "maxY": 56,
+      "maxZ": 100,
+      "sizeX": 60,
+      "sizeY": 60,
+      "sizeZ": 120
+    },
+    "studCount": 4,
+    "studs": [
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 7,
+    "holes": [
+      [
+        -20,
+        26,
+        -20
+      ],
+      [
+        -20,
+        26,
+        -10
+      ],
+      [
+        0,
+        26,
+        -20
+      ],
+      [
+        0,
+        46,
+        -20
+      ],
+      [
+        0,
+        46,
+        -10
+      ],
+      [
+        20,
+        26,
+        -20
+      ],
+      [
+        20,
+        26,
+        -10
+      ]
+    ]
+  },
+  {
+    "elementId": "6299496",
+    "designId": "20844",
+    "blItemNo": "20844",
+    "qty": 1,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Power Functions",
+    "elementName": "LPF2 SENSOR DETECT 2X4X1",
+    "ldrawDescription": "Electric Power Functions 2.0 IR Distance Sensor",
+    "datFile": "20844.dat",
+    "studioDiskPath": "parts/20844.dat",
+    "imageUrl": "https://images.brickset.com/parts/6299496.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 40,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 80,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 6,
+    "studs": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6327011",
+    "designId": "20841",
+    "blItemNo": "20841",
+    "qty": 1,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Power Functions",
+    "elementName": "LPF2 SENSOR TILT 2X4X1",
+    "ldrawDescription": "Electric Power Functions 2.0 Tilt Sensor",
+    "datFile": "20841.dat",
+    "studioDiskPath": "parts/20841.dat",
+    "imageUrl": "https://images.brickset.com/parts/6327011.jpg",
+    "bbox": {
+      "minX": -40,
+      "minY": -4,
+      "minZ": -20,
+      "maxX": 40,
+      "maxY": 24,
+      "maxZ": 20,
+      "sizeX": 80,
+      "sizeY": 28,
+      "sizeZ": 40
+    },
+    "studCount": 8,
+    "studs": [
+      [
+        -30,
+        0,
+        -10
+      ],
+      [
+        -30,
+        0,
+        10
+      ],
+      [
+        -10,
+        0,
+        -10
+      ],
+      [
+        -10,
+        0,
+        10
+      ],
+      [
+        10,
+        0,
+        -10
+      ],
+      [
+        10,
+        0,
+        10
+      ],
+      [
+        30,
+        0,
+        -10
+      ],
+      [
+        30,
+        0,
+        10
+      ]
+    ],
+    "holeCount": 0,
+    "holes": []
+  },
+  {
+    "elementId": "6332573",
+    "designId": "42127",
+    "blItemNo": "32013",
+    "qty": 2,
+    "colour": "White",
+    "ldrawColorCode": 15,
+    "ldrawColorName": "White",
+    "colorHex": "#F4F4F4",
+    "category": "Connectors",
+    "elementName": "ANGLE ELEMENT, 0 DEGREES [1]",
+    "ldrawDescription": "Technic Angle Connector #1",
+    "datFile": "32013.dat",
+    "studioDiskPath": "parts/32013.dat",
+    "imageUrl": "https://images.brickset.com/parts/6332573.jpg",
+    "bbox": {
+      "minX": -10,
+      "minY": -9,
+      "minZ": -30,
+      "maxX": 10,
+      "maxY": 9,
+      "maxZ": 9,
+      "sizeX": 20,
+      "sizeY": 18,
+      "sizeZ": 39
+    },
+    "studCount": 0,
+    "studs": [],
+    "holeCount": 3,
+    "holes": [
+      [
+        -10,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        10,
+        0,
+        0
+      ]
+    ]
+  }
+]

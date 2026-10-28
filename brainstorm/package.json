@@ -1,0 +1,10 @@
+{
+  "name": "brainstorm",
+  "version": "1.0.0",
+  "description": "Brainstorm and UX Strategy Modes",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

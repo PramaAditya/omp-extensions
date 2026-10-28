@@ -1,0 +1,10 @@
+{
+  "name": "read_video",
+  "version": "1.0.0",
+  "description": "Native multimodal video analysis via Gemini 3.5 Flash Lite with exhaustive accessibility-focused visual and auditory description",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

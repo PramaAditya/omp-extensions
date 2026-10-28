@@ -1,0 +1,10 @@
+{
+  "name": "exa-search",
+  "version": "1.0.0",
+  "description": "Neural web search via Exa",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ldraw-mpd-maker",
+  "version": "1.0.0",
+  "description": "LDraw & LEGO WeDo 2.0 (45300) Auto-MPD Maker tools with local Studio 2.0 catalog lookup, 3D part inspection, Z-buffered step rendering, and 100% offline MPD packing.",
+  "main": "index.ts"
+}

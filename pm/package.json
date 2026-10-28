@@ -1,0 +1,10 @@
+{
+  "name": "pm-skills",
+  "version": "1.0.0",
+  "description": "Product Management Skills Mode for OMP (77 battle-tested PM frameworks)",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}

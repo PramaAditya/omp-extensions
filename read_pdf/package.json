@@ -1,0 +1,10 @@
+{
+  "name": "read_pdf",
+  "version": "1.0.0",
+  "description": "Native high-fidelity PDF document reader",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
