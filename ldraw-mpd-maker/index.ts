@@ -161,7 +161,6 @@ export function normalizeLDrawLoaderFileName(rawName: string): string {
   const cleaned = rawName.trim().replace(/\\/g, "/");
   if (cleaned.startsWith("s/")) return `parts/${cleaned}`;
   if (cleaned.startsWith("48/")) return `p/${cleaned}`;
-  if (cleaned.startsWith("8/")) return `p/${cleaned}`;
   return cleaned;
 }
 
@@ -1064,7 +1063,7 @@ export function packLDrawMpdOffline(
     if (key === "step_join.dat") {
       embeddedFiles.set(key, {
         canonicalName: "step_join.dat",
-        content: "0 Subbuild Incorporation Marker\n0 Name: step_join.dat\n0 !LDRAW_ORG Part",
+        content: "0 Subbuild Incorporation Marker\n0 Name: step_join.dat\n0 !LDRAW_ORG Part\n3 16 0 0 0 0.001 0 0 0 0.001 0",
       });
       continue;
     }
