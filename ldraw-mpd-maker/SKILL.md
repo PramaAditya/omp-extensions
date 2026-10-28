@@ -181,3 +181,16 @@ Both `ldraw_verify_step` / `ldraw_render_step` and `RekaStudio`'s `LDrawStepView
 | Technic Brick 1×12 with Holes | `3895.dat` | `27` | `Lime` (`X[-120..120]`, `Y[-4..24]`, `Z[-10..10]`). |
 | Technic Plate 2×4 with 3 Holes | `3709b.dat` | `191` | `Bright_Light_Orange` (`X[-40..40]`, `Y[-4..8]`, `Z[-20..20]`). |
 | Technic Plate 2×8 with 7 Holes | `3738.dat` | `10` | `Bright_Green` (`X[-80..80]`, `Y[-4..8]`, `Z[-20..20]`). |
+
+---
+
+## 6. Tethered WeDo 2.0 Electronics Rule (Motor, Tilt Sensor, Motion Sensor = 1 Atomic Step)
+
+In official LEGO Education WeDo 2.0 instruction booklets, attaching a tethered electronic component (**Medium Motor `21980.dat`**, **Tilt Sensor `20841.dat`**, or **Motion Sensor `20844.dat`**) is often illustrated across **two consecutive booklet steps**:
+1. One illustration showing the power plug (`u9219.dat`) being inserted into a Smart Hub port while the sensor/motor body floats nearby (or vice-versa).
+2. The next illustration showing the sensor/motor body snapped onto its final studs on the LEGO model (without a new blue BOM callout box).
+
+### Mandatory Rule for LDraw `.ldr` / `.mpd` Generation:
+* **NEVER** split a tethered electronic part's cable/plug (`u9219.dat` + cable) and its body (`21980.dat`, `20841.dat`, or `20844.dat`) across two separate `0 STEP` blocks!
+* Physically, the body, ribbon cable, and plug are **one inseparable hardware unit**. Splitting them causes a disembodied cable/plug to float in mid-air on the first step.
+* **ALWAYS combine those two booklet pages into ONE atomic LDraw `0 STEP`**, placing the motor/sensor body at its final mounted stud coordinates (`21980.dat` / `20841.dat` / `20844.dat`), the plug (`u9219.dat`) inside the target Smart Hub I/O port, and the connecting ribbon cable (`<name>_cable.dat`) together in that single step, and verify it against the second (mounted) instruction page image.
