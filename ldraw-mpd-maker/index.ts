@@ -1,6 +1,7 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { homedir } from "node:os";
 import * as zlib from "node:zlib";
 import catalogData from "./wedo45300_catalog.json";
 
@@ -60,6 +61,32 @@ function hexToRgb(hex: string): [number, number, number] {
     parseInt(clean.slice(2, 4), 16) || 0,
     parseInt(clean.slice(4, 6), 16) || 0,
   ];
+}
+
+export function resolveGeminiApiKey(): string | undefined {
+  if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY;
+  const candidates = [
+    path.join(homedir(), ".omp", "agent", ".env"),
+    path.join(homedir(), ".pi", "agent", ".env"),
+    path.join(homedir(), ".pi", "agent", "auth.json"),
+    path.join(homedir(), ".omp", "agent", "auth.json"),
+  ];
+  for (const cand of candidates) {
+    try {
+      if (!fs.existsSync(cand)) continue;
+      const content = fs.readFileSync(cand, "utf8");
+      if (cand.endsWith(".json")) {
+        const parsed = JSON.parse(content) as { google?: { key?: string } };
+        if (parsed?.google?.key) return parsed.google.key;
+      } else {
+        const match = content.match(/^GEMINI_API_KEY=(.+)$/m);
+        if (match) return match[1].trim().replace(/^["']|["']$/g, "");
+      }
+    } catch {
+      // ignore
+    }
+  }
+  return undefined;
 }
 
 function ensureStudioIndex() {
@@ -191,7 +218,7 @@ function transformPt(M: number[], x: number, y: number, z: number): [number, num
   ];
 }
 
-function encodePngRGBA(width: number, height: number, rgba: Buffer): Buffer {
+export function encodePngRGBA(width: number, height: number, rgba: Buffer): Buffer {
   const rawData = Buffer.alloc(height * (width * 4 + 1));
   for (let y = 0; y < height; y++) {
     const rowStart = y * (width * 4 + 1);
@@ -237,8 +264,136 @@ function encodePngRGBA(width: number, height: number, rgba: Buffer): Buffer {
   ]);
 }
 
+export function decodePngToRGBA(pngBuf: Buffer): { width: number; height: number; rgba: Buffer } {
+  let offset = 8;
+  let width = 0,
+    height = 0,
+    colorType = 6;
+  const idatChunks: Buffer[] = [];
+  let palette: Buffer | null = null;
+
+  while (offset < pngBuf.length) {
+    const len = pngBuf.readUInt32BE(offset);
+    const type = pngBuf.toString("ascii", offset + 4, offset + 8);
+    const data = pngBuf.subarray(offset + 8, offset + 8 + len);
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+      colorType = data[9];
+    } else if (type === "PLTE") {
+      palette = data;
+    } else if (type === "IDAT") {
+      idatChunks.push(data);
+    } else if (type === "IEND") {
+      break;
+    }
+    offset += 12 + len;
+  }
+
+  const raw = zlib.inflateSync(Buffer.concat(idatChunks));
+  const bpp = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 4 ? 2 : 1;
+  const stride = width * bpp;
+  const recon = Buffer.alloc(height * stride);
+
+  const paeth = (a: number, b: number, c: number) => {
+    const p = a + b - c;
+    const pa = Math.abs(p - a),
+      pb = Math.abs(p - b),
+      pc = Math.abs(p - c);
+    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+  };
+
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const srcStart = y * (stride + 1) + 1;
+    const dstStart = y * stride;
+    for (let i = 0; i < stride; i++) {
+      const x = raw[srcStart + i];
+      const a = i >= bpp ? recon[dstStart + i - bpp] : 0;
+      const b = y > 0 ? recon[dstStart - stride + i] : 0;
+      const c = y > 0 && i >= bpp ? recon[dstStart - stride + i - bpp] : 0;
+      let val = x;
+      if (filter === 1) val = (x + a) & 0xff;
+      else if (filter === 2) val = (x + b) & 0xff;
+      else if (filter === 3) val = (x + ((a + b) >> 1)) & 0xff;
+      else if (filter === 4) val = (x + paeth(a, b, c)) & 0xff;
+      recon[dstStart + i] = val;
+    }
+  }
+
+  const rgba = Buffer.alloc(width * height * 4, 255);
+  for (let i = 0; i < width * height; i++) {
+    if (colorType === 6) {
+      rgba[i * 4] = recon[i * 4];
+      rgba[i * 4 + 1] = recon[i * 4 + 1];
+      rgba[i * 4 + 2] = recon[i * 4 + 2];
+      rgba[i * 4 + 3] = recon[i * 4 + 3];
+    } else if (colorType === 2) {
+      rgba[i * 4] = recon[i * 3];
+      rgba[i * 4 + 1] = recon[i * 3 + 1];
+      rgba[i * 4 + 2] = recon[i * 3 + 2];
+    } else if (colorType === 3 && palette) {
+      const idx = recon[i] * 3;
+      rgba[i * 4] = palette[idx];
+      rgba[i * 4 + 1] = palette[idx + 1];
+      rgba[i * 4 + 2] = palette[idx + 2];
+    } else {
+      rgba[i * 4] = rgba[i * 4 + 1] = rgba[i * 4 + 2] = recon[i * bpp];
+    }
+  }
+  return { width, height, rgba };
+}
+
+export function stitchSideBySidePng(
+  leftPngBuf: Buffer,
+  rightPngBuf: Buffer,
+  targetH = 540
+): Buffer {
+  const left = decodePngToRGBA(leftPngBuf);
+  const right = decodePngToRGBA(rightPngBuf);
+  const leftW = Math.round((left.width / left.height) * targetH);
+  const rightW = Math.round((right.width / right.height) * targetH);
+  const gap = 12;
+  const totalW = leftW + gap + rightW;
+  const out = Buffer.alloc(totalW * targetH * 4, 255);
+
+  for (let y = 0; y < targetH; y++) {
+    for (let x = leftW; x < leftW + gap; x++) {
+      const idx = (y * totalW + x) * 4;
+      out[idx] = 30;
+      out[idx + 1] = 41;
+      out[idx + 2] = 59;
+      out[idx + 3] = 255;
+    }
+  }
+
+  const blit = (
+    src: { width: number; height: number; rgba: Buffer },
+    dstX0: number,
+    dstW: number
+  ) => {
+    for (let y = 0; y < targetH; y++) {
+      const sy = Math.min(src.height - 1, Math.floor((y / targetH) * src.height));
+      for (let x = 0; x < dstW; x++) {
+        const sx = Math.min(src.width - 1, Math.floor((x / dstW) * src.width));
+        const sIdx = (sy * src.width + sx) * 4;
+        const dIdx = (y * totalW + (dstX0 + x)) * 4;
+        out[dIdx] = src.rgba[sIdx];
+        out[dIdx + 1] = src.rgba[sIdx + 1];
+        out[dIdx + 2] = src.rgba[sIdx + 2];
+        out[dIdx + 3] = 255;
+      }
+    }
+  };
+
+  blit(left, 0, leftW);
+  blit(right, leftW + gap, rightW);
+  return encodePngRGBA(totalW, targetH, out);
+}
+
 export interface StepPlacementSummary {
   step: number;
+  ownerModel: string;
   line: string;
   part: string;
   colorCode: number;
@@ -253,6 +408,15 @@ export interface StepPlacementSummary {
   };
 }
 
+/**
+ * Renders an LDraw .ldr or .mpd model with full support for:
+ * - Global buildingStep numbering matching Three.js LDrawLoader DFS order
+ * - Sub-Build Isolation (`isolateSubmodels: true` by default): when `stepNumber`
+ *   falls inside a multi-step submodel (`0 FILE <submodel>.ldr`), hides the main
+ *   model and renders only `<submodel>.ldr` in its local space up to `stepNumber`.
+ *   When `stepNumber` returns to `main.ldr` (e.g. on a `step_join.dat` incorporation
+ *   step or subsequent main step), renders the full main model + incorporated submodel!
+ */
 export function renderLDrawToPngAndAnalyze(
   ldrText: string,
   options: {
@@ -263,13 +427,23 @@ export function renderLDrawToPngAndAnalyze(
     yawDeg?: number;
     pitchDeg?: number;
     highlightCurrentStep?: boolean;
+    isolateSubmodels?: boolean;
   } = {}
 ): {
   pngBuffer: Buffer;
   totalSteps: number;
   activeStep: number;
+  activeModelScope: string;
+  isIsolatedSubbuild: boolean;
   placements: StepPlacementSummary[];
-  overallBBox: { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
+  overallBBox: {
+    minX: number;
+    minY: number;
+    minZ: number;
+    maxX: number;
+    maxY: number;
+    maxZ: number;
+  };
 } {
   ensureStudioIndex();
   const colorTable = cachedColorTable!;
@@ -282,8 +456,10 @@ export function renderLDrawToPngAndAnalyze(
   const yawDeg = options.yawDeg ?? -35;
   const pitchDeg = options.pitchDeg ?? 30;
   const highlightCurrentStep = options.highlightCurrentStep ?? false;
+  const isolateSubmodels = options.isolateSubmodels ?? true;
 
   const embedded = new Map<string, string[]>();
+  let mainModelName = "main.ldr";
   let mainLines: string[] = [];
   const allLines = ldrText.replace(/\r\n/g, "\n").split("\n");
   if (allLines.some((l) => l.trim().startsWith("0 FILE "))) {
@@ -292,11 +468,13 @@ export function renderLDrawToPngAndAnalyze(
     let isFirst = true;
     const commit = () => {
       if (!curName) return;
+      const key = curName.toLowerCase().replace(/\\/g, "/");
       if (isFirst) {
+        mainModelName = key;
         mainLines = buf.slice();
         isFirst = false;
       }
-      embedded.set(curName.toLowerCase().replace(/\\/g, "/"), buf.slice());
+      embedded.set(key, buf.slice());
     };
     for (const l of allLines) {
       if (l.trim().startsWith("0 FILE ")) {
@@ -310,13 +488,134 @@ export function renderLDrawToPngAndAnalyze(
     commit();
   } else {
     mainLines = allLines;
+    embedded.set(mainModelName, mainLines);
   }
 
-  let totalSteps = 1;
-  for (const l of mainLines) {
-    if (l.trim() === "0 STEP") totalSteps++;
+  function isSubmodelFile(fileName: string): boolean {
+    const clean = fileName.trim().replace(/\\/g, "/").toLowerCase();
+    if (!clean.endsWith(".ldr")) return false;
+    const lines = embedded.get(clean);
+    if (!lines) return false;
+    // Ignore LDCad generated path skin/fallback files as standalone sub-builds
+    if (lines.some((l) => l.includes("!LDCAD CONTENT") || l.includes("!LDCAD GENERATED"))) {
+      return false;
+    }
+    return true;
   }
-  const targetStep = options.stepNumber ? Math.min(options.stepNumber, totalSteps) : totalSteps;
+
+  // First pass: assign global 1-based step numbers across `main.ldr` and any submodel `.ldr`
+  // in exact Three.js LDrawLoader DFS order (`computeBuildingSteps`).
+  interface StepNode {
+    step: number;
+    ownerModel: string;
+    line: string;
+    subFile: string;
+    colorCode: number;
+    tx: number;
+    ty: number;
+    tz: number;
+    localMatrix: number[]; // transform inside ownerModel
+    worldMatrix: number[]; // transform inside main.ldr
+  }
+
+  const stepNodes: StepNode[] = [];
+  const submodelStepRanges = new Map<string, { startStep: number; endStep: number; stepCount: number }>();
+  let globalStep = 1;
+  let pendingStepIncrement = false;
+
+  function collectModelSteps(
+    modelName: string,
+    lines: string[],
+    parentWorldM: number[],
+    inheritedCol: number
+  ) {
+    const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+    for (const rawLine of lines) {
+      const l = rawLine.trim();
+      if (!l) continue;
+      if (l === "0 STEP") {
+        pendingStepIncrement = true;
+        continue;
+      }
+      if (l.startsWith("0")) continue;
+      const t = l.split(/\s+/);
+      if (t[0] !== "1" || t.length < 15) continue;
+
+      const rawCol = parseInt(t[1], 10);
+      const col = rawCol === 16 ? inheritedCol : rawCol;
+      const tx = parseFloat(t[2]),
+        ty = parseFloat(t[3]),
+        tz = parseFloat(t[4]);
+      const a = parseFloat(t[5]),
+        b = parseFloat(t[6]),
+        c = parseFloat(t[7]);
+      const d = parseFloat(t[8]),
+        e = parseFloat(t[9]),
+        f = parseFloat(t[10]);
+      const g = parseFloat(t[11]),
+        h = parseFloat(t[12]),
+        k = parseFloat(t[13]);
+      const subFile = t.slice(14).join(" ");
+      const cleanSub = subFile.trim().replace(/\\/g, "/").toLowerCase();
+      const localM = mulMat4(I, [a, b, c, tx, d, e, f, ty, g, h, k, tz, 0, 0, 0, 1]);
+      const worldM = mulMat4(parentWorldM, localM);
+
+      if (pendingStepIncrement) {
+        globalStep++;
+        pendingStepIncrement = false;
+      }
+
+      if (isSubmodelFile(cleanSub)) {
+        const subLines = embedded.get(cleanSub)!;
+        const startStep = globalStep;
+        collectModelSteps(cleanSub, subLines, worldM, col);
+        const endStep = globalStep;
+        submodelStepRanges.set(cleanSub, {
+          startStep,
+          endStep,
+          stepCount: endStep - startStep + 1,
+        });
+      } else {
+        stepNodes.push({
+          step: globalStep,
+          ownerModel: modelName,
+          line: l,
+          subFile,
+          colorCode: col,
+          tx,
+          ty,
+          tz,
+          localMatrix: localM,
+          worldMatrix: worldM,
+        });
+      }
+    }
+  }
+
+  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+  collectModelSteps(mainModelName, mainLines, I, 15);
+
+  const totalSteps = Math.max(1, globalStep);
+  const targetStep = options.stepNumber ? Math.min(Math.max(1, options.stepNumber), totalSteps) : totalSteps;
+
+  // Check if targetStep is inside a sub-build `.ldr`
+  const activeStepsNodes = stepNodes.filter((n) => n.step === targetStep);
+  let activeModelScope = mainModelName;
+  let isIsolatedSubbuild = false;
+
+  if (
+    isolateSubmodels &&
+    activeStepsNodes.length > 0 &&
+    activeStepsNodes.every((n) => n.ownerModel !== mainModelName)
+  ) {
+    const candidateSub = activeStepsNodes[0].ownerModel;
+    const range = submodelStepRanges.get(candidateSub);
+    // Isolate if submodel has steps of its own (or no mainModel parts share targetStep)
+    if (range && range.stepCount >= 1) {
+      activeModelScope = candidateSub;
+      isIsolatedSubbuild = true;
+    }
+  }
 
   interface Tri {
     p1: [number, number, number];
@@ -357,6 +656,7 @@ export function renderLDrawToPngAndAnalyze(
 
   function getLinesForFile(fileName: string): string[] | null {
     const clean = fileName.trim().replace(/\\/g, "/").toLowerCase();
+    if (clean === "step_join.dat") return ["0 !LDRAW_ORG Part"];
     if (embedded.has(clean)) return embedded.get(clean)!;
     if (clean.startsWith("s/") && embedded.has(`parts/${clean}`)) return embedded.get(`parts/${clean}`)!;
     if (clean.startsWith("48/") && embedded.has(`p/${clean}`)) return embedded.get(`p/${clean}`)!;
@@ -365,20 +665,16 @@ export function renderLDrawToPngAndAnalyze(
     return null;
   }
 
-  function walkLines(
+  function walkGeometry(
     lines: string[] | null,
     M: number[],
     inheritedCol: number,
-    isRoot: boolean,
     stepNum: number,
     depth: number,
-    partBBox?: { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number }
+    partBBox: { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number }
   ) {
     if (depth > 14 || !lines) return;
-    let curStep = stepNum;
-
     const expandBBox = (pt: [number, number, number]) => {
-      if (!partBBox) return;
       if (pt[0] < partBBox.minX) partBBox.minX = pt[0];
       if (pt[1] < partBBox.minY) partBBox.minY = pt[1];
       if (pt[2] < partBBox.minZ) partBBox.minZ = pt[2];
@@ -389,15 +685,7 @@ export function renderLDrawToPngAndAnalyze(
 
     for (const rawLine of lines) {
       const l = rawLine.trim();
-      if (!l) continue;
-      if (l === "0 STEP") {
-        if (isRoot) {
-          curStep++;
-          if (curStep > targetStep) break;
-        }
-        continue;
-      }
-      if (l.startsWith("0")) continue;
+      if (!l || l.startsWith("0")) continue;
       const t = l.split(/\s+/);
       const type = t[0];
       const rawCol = parseInt(t[1], 10);
@@ -418,36 +706,13 @@ export function renderLDrawToPngAndAnalyze(
           k = parseFloat(t[13]);
         const subFile = t.slice(14).join(" ");
         const childM = [a, b, c, tx, d, e, f, ty, g, h, k, tz, 0, 0, 0, 1];
-        const nextM = mulMat4(M, childM);
-        const childLines = getLinesForFile(subFile);
-
-        if (isRoot) {
-          const bbox = {
-            minX: Infinity,
-            minY: Infinity,
-            minZ: Infinity,
-            maxX: -Infinity,
-            maxY: -Infinity,
-            maxZ: -Infinity,
-          };
-          walkLines(childLines, nextM, col, false, curStep, depth + 1, bbox);
-          placements.push({
-            step: curStep,
-            line: l,
-            part: subFile,
-            colorCode: col,
-            position: [tx, ty, tz],
-            worldBBox: bbox,
-          });
-        } else {
-          walkLines(childLines, nextM, col, false, curStep, depth + 1, partBBox);
-        }
+        walkGeometry(getLinesForFile(subFile), mulMat4(M, childM), col, stepNum, depth + 1, partBBox);
       } else if (type === "2" && t.length >= 8) {
         const p1 = transformPt(M, parseFloat(t[2]), parseFloat(t[3]), parseFloat(t[4]));
         const p2 = transformPt(M, parseFloat(t[5]), parseFloat(t[6]), parseFloat(t[7]));
         expandBBox(p1);
         expandBBox(p2);
-        edges.push({ p1, p2, rgb: getRgb(col, true), step: curStep });
+        edges.push({ p1, p2, rgb: getRgb(col, true), step: stepNum });
       } else if (type === "3" && t.length >= 11) {
         const p1 = transformPt(M, parseFloat(t[2]), parseFloat(t[3]), parseFloat(t[4]));
         const p2 = transformPt(M, parseFloat(t[5]), parseFloat(t[6]), parseFloat(t[7]));
@@ -461,7 +726,7 @@ export function renderLDrawToPngAndAnalyze(
           p3,
           rgb: getRgb(col, false),
           alpha: colorTable[col]?.alpha ?? 255,
-          step: curStep,
+          step: stepNum,
         });
       } else if (type === "4" && t.length >= 14) {
         const p1 = transformPt(M, parseFloat(t[2]), parseFloat(t[3]), parseFloat(t[4]));
@@ -474,14 +739,36 @@ export function renderLDrawToPngAndAnalyze(
         expandBBox(p4);
         const rgb = getRgb(col, false);
         const alpha = colorTable[col]?.alpha ?? 255;
-        tris.push({ p1, p2, p3, rgb, alpha, step: curStep });
-        tris.push({ p1, p2: p3, p3: p4, rgb, alpha, step: curStep });
+        tris.push({ p1, p2, p3, rgb, alpha, step: stepNum });
+        tris.push({ p1, p2: p3, p3: p4, rgb, alpha, step: stepNum });
       }
     }
   }
 
-  const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-  walkLines(mainLines, I, 15, true, 1, 0);
+  for (const node of stepNodes) {
+    if (node.step > targetStep) continue;
+    if (isIsolatedSubbuild && node.ownerModel !== activeModelScope) continue;
+
+    const M = isIsolatedSubbuild ? node.localMatrix : node.worldMatrix;
+    const bbox = {
+      minX: Infinity,
+      minY: Infinity,
+      minZ: Infinity,
+      maxX: -Infinity,
+      maxY: -Infinity,
+      maxZ: -Infinity,
+    };
+    walkGeometry(getLinesForFile(node.subFile), M, node.colorCode, node.step, 1, bbox);
+    placements.push({
+      step: node.step,
+      ownerModel: node.ownerModel,
+      line: node.line,
+      part: node.subFile,
+      colorCode: node.colorCode,
+      position: [node.tx, node.ty, node.tz],
+      worldBBox: bbox,
+    });
+  }
 
   let wMinX = Infinity,
     wMinY = Infinity,
@@ -691,6 +978,8 @@ export function renderLDrawToPngAndAnalyze(
     pngBuffer: encodePngRGBA(outW, outH, finalRgba),
     totalSteps,
     activeStep: targetStep,
+    activeModelScope,
+    isIsolatedSubbuild,
     placements: placements.filter((p) => p.step === targetStep),
     overallBBox: {
       minX: +wMinX.toFixed(1),
@@ -703,7 +992,10 @@ export function renderLDrawToPngAndAnalyze(
   };
 }
 
-export function packLDrawMpdOffline(inputLdrText: string, mainModelName = "main.ldr"): {
+export function packLDrawMpdOffline(
+  inputLdrText: string,
+  mainModelName = "main.ldr"
+): {
   mpdContent: string;
   embeddedCount: number;
   missingParts: string[];
@@ -769,6 +1061,14 @@ export function packLDrawMpdOffline(inputLdrText: string, mainModelName = "main.
     const key = next.toLowerCase();
     if (embeddedFiles.has(key)) continue;
 
+    if (key === "step_join.dat") {
+      embeddedFiles.set(key, {
+        canonicalName: "step_join.dat",
+        content: "0 Subbuild Incorporation Marker\n0 Name: step_join.dat\n0 !LDRAW_ORG Part",
+      });
+      continue;
+    }
+
     const localPath = resolveLocalLDrawPath(next);
     if (!localPath || !fs.existsSync(localPath)) {
       if (!missingParts.includes(next)) missingParts.push(next);
@@ -799,7 +1099,11 @@ export function packLDrawMpdOffline(inputLdrText: string, mainModelName = "main.
   for (const entry of embeddedFiles.values()) {
     let content = entry.content;
     if (!content.includes("!LDRAW_ORG")) {
-      const orgType = entry.canonicalName.startsWith("parts/s/") ? "Subpart" : "Part";
+      const orgType = entry.canonicalName.endsWith(".ldr")
+        ? "Model"
+        : entry.canonicalName.startsWith("parts/s/")
+        ? "Subpart"
+        : "Part";
       content = `0 !LDRAW_ORG ${orgType}\n${content}`;
     }
     outChunks.push(`\n0 FILE ${entry.canonicalName}\n${content}`);
@@ -810,6 +1114,138 @@ export function packLDrawMpdOffline(inputLdrText: string, mainModelName = "main.
     embeddedCount: embeddedFiles.size + 1,
     missingParts,
   };
+}
+
+export interface StepVerificationResult {
+  status: "PASS" | "FAIL";
+  stepNumber: number;
+  activeModelScope: string;
+  isIsolatedSubbuild: boolean;
+  studAndHoleCheck: string;
+  discrepancies: string[];
+  suggestedFixes: string[];
+  modelUsed: string;
+}
+
+export async function verifyStepWithGemini(params: {
+  instructionPngBuffer: Buffer;
+  renderedPngBuffer: Buffer;
+  stepNumber: number;
+  activeModelScope: string;
+  isIsolatedSubbuild: boolean;
+  placements: StepPlacementSummary[];
+  overallBBox: { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
+  model?: string;
+}): Promise<StepVerificationResult> {
+  const apiKey = resolveGeminiApiKey();
+  if (!apiKey) {
+    throw new Error("GEMINI_API_KEY not found in environment or ~/.pi/agent/auth.json");
+  }
+
+  const candidateModels = params.model
+    ? [params.model, "gemini-3.7-flash", "gemini-3.1-pro-preview"]
+    : ["gemini-4-argon", "gemini-3.7-flash", "gemini-3.1-pro-preview"];
+
+  const prompt = `You are a strict LEGO LDraw 3D CAD Quality Assurance Inspector.
+Compare Image 1 (Official LEGO WeDo 2.0 Instruction Step ${params.stepNumber}) and Image 2 (Our LDraw 3D Render for Step ${params.stepNumber}).
+
+Active LDraw Step Metadata:
+- Step: ${params.stepNumber}
+- Active Model Scope: ${params.activeModelScope} (isIsolatedSubbuild: ${params.isIsolatedSubbuild})
+- Overall World BBox: ${JSON.stringify(params.overallBBox)}
+- Newly Added Parts on This Step:
+${JSON.stringify(params.placements, null, 2)}
+
+Coordinate & Unit Reference:
+- 1 stud width = 20 LDU; half-stud = 10 LDU.
+- 1 plate height = 8 LDU; 1 brick height = 24 LDU.
+- In LDraw, -Y is UP (+Y is DOWN). In our camera view (yaw=-35, pitch=30):
+  * +X (Red axis) goes DOWN-RIGHT along the main beams.
+  * -X goes UP-LEFT.
+  * +Z (Blue axis) goes UP-RIGHT (towards the back).
+  * -Z goes DOWN-LEFT (towards the front).
+
+Inspection Rules:
+1. Count the exposed studs and side holes on the left, middle, and right of every visible beam/plate in Image 1 vs Image 2. Even a 1-stud (20 LDU) shift MUST be marked FAIL!
+2. Check part orientations (e.g. slope direction, gear/axle alignment, hub/motor orientation).
+3. Check vertical layer height (e.g. whether a brick sits at y=-24 vs y=-48, or if parts float/collide).
+4. Ignore the blue parts-callout box and step number text in the top-left of Image 1, and ignore minor shading/arrow annotations in Image 1. Focus strictly on the 3D brick assembly geometry, colors, stud counts, and relative positions.
+
+Return ONLY valid JSON matching this exact schema:
+{
+  "status": "PASS" | "FAIL",
+  "studAndHoleCheck": "Concise comparison of exposed stud/hole counts on left, middle, right between Image 1 and Image 2",
+  "discrepancies": ["List every geometric/position/rotation mismatch, or empty array if PASS"],
+  "suggestedFixes": ["Exact LDU coordinate (x, y, z) or 3x3 matrix adjustments needed for specific lines, or empty array if PASS"]
+}`;
+
+  let lastErr = "";
+  for (const modelName of candidateModels) {
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                {
+                  inline_data: {
+                    mime_type: "image/png",
+                    data: params.instructionPngBuffer.toString("base64"),
+                  },
+                },
+                {
+                  inline_data: {
+                    mime_type: "image/png",
+                    data: params.renderedPngBuffer.toString("base64"),
+                  },
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      if (!res.ok) {
+        lastErr = `${modelName} HTTP ${res.status}: ${await res.text()}`;
+        continue;
+      }
+
+      const data = (await res.json()) as {
+        candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const parsed = JSON.parse(cleaned) as {
+        status: "PASS" | "FAIL";
+        studAndHoleCheck?: string;
+        discrepancies?: string[];
+        suggestedFixes?: string[];
+      };
+
+      return {
+        status: parsed.status === "PASS" ? "PASS" : "FAIL",
+        stepNumber: params.stepNumber,
+        activeModelScope: params.activeModelScope,
+        isIsolatedSubbuild: params.isIsolatedSubbuild,
+        studAndHoleCheck: parsed.studAndHoleCheck || "",
+        discrepancies: parsed.discrepancies || [],
+        suggestedFixes: parsed.suggestedFixes || [],
+        modelUsed: modelName,
+      };
+    } catch (err) {
+      lastErr = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  throw new Error(`All Gemini verifier models failed. Last error: ${lastErr}`);
 }
 
 export default function (pi: ExtensionAPI) {
@@ -986,10 +1422,153 @@ export default function (pi: ExtensionAPI) {
   });
 
   pi.registerTool({
+    name: "ldraw_verify_step",
+    label: "LDraw Independent Gemini Step Verifier",
+    description:
+      "Independently verify an LDraw step against a reference LEGO instruction page using Gemini Vision (gemini-4-argon). Supports Sub-Build Isolation (`0 FILE <submodel>.ldr`). If PASS, returns ONLY compact text (zero images in main context). If FAIL, returns detailed stud/coordinate discrepancy diagnosis PLUS a side-by-side comparison PNG image.",
+    parameters: z.object({
+      ldrPath: z.string().optional().describe("Path to .ldr or .mpd file"),
+      ldrContent: z.string().optional().describe("Inline LDraw content (if ldrPath not provided)"),
+      stepNumber: z.number().describe("1-based global step number to verify"),
+      instructionImagePath: z
+        .string()
+        .describe("Path to the reference LEGO instruction page PNG/JPG for this step"),
+      yawDeg: z
+        .number()
+        .optional()
+        .default(-35)
+        .describe("Camera azimuth angle in degrees (default -35)"),
+      pitchDeg: z
+        .number()
+        .optional()
+        .default(30)
+        .describe("Camera elevation angle in degrees (default 30)"),
+      isolateSubmodels: z
+        .boolean()
+        .optional()
+        .default(true)
+        .describe("Auto-hide main build when stepNumber is inside a submodel .ldr (default true)"),
+      alwaysReturnImage: z
+        .boolean()
+        .optional()
+        .default(false)
+        .describe("Attach side-by-side image even when status is PASS (default false to save context)"),
+    }),
+    async execute(_id, params, _signal, _onUpdate, ctx) {
+      const {
+        ldrPath,
+        ldrContent,
+        stepNumber,
+        instructionImagePath,
+        yawDeg = -35,
+        pitchDeg = 30,
+        isolateSubmodels = true,
+        alwaysReturnImage = false,
+      } = params as {
+        ldrPath?: string;
+        ldrContent?: string;
+        stepNumber: number;
+        instructionImagePath: string;
+        yawDeg?: number;
+        pitchDeg?: number;
+        isolateSubmodels?: boolean;
+        alwaysReturnImage?: boolean;
+      };
+
+      const rawText = ldrPath
+        ? fs.readFileSync(path.resolve(ctx.cwd, ldrPath), "utf8")
+        : ldrContent || "";
+      if (!rawText.trim()) {
+        return {
+          content: [{ type: "text", text: "Error: Provide either ldrPath or ldrContent." }],
+          isError: true,
+        };
+      }
+
+      const instrAbs = path.resolve(ctx.cwd, instructionImagePath);
+      if (!fs.existsSync(instrAbs)) {
+        return {
+          content: [
+            { type: "text", text: `Error: instructionImagePath not found: ${instrAbs}` },
+          ],
+          isError: true,
+        };
+      }
+
+      const instrBuf = fs.readFileSync(instrAbs);
+      const rendered = renderLDrawToPngAndAnalyze(rawText, {
+        stepNumber,
+        yawDeg,
+        pitchDeg,
+        showAxes: false,
+        isolateSubmodels,
+      });
+
+      const verdict = await verifyStepWithGemini({
+        instructionPngBuffer: instrBuf,
+        renderedPngBuffer: rendered.pngBuffer,
+        stepNumber: rendered.activeStep,
+        activeModelScope: rendered.activeModelScope,
+        isIsolatedSubbuild: rendered.isIsolatedSubbuild,
+        placements: rendered.placements,
+        overallBBox: rendered.overallBBox,
+      });
+
+      if (verdict.status === "PASS" && !alwaysReturnImage) {
+        return {
+          content: [
+            {
+              type: "text",
+              text: JSON.stringify(
+                {
+                  status: "PASS",
+                  step: `${rendered.activeStep} / ${rendered.totalSteps}`,
+                  activeModelScope: rendered.activeModelScope,
+                  isIsolatedSubbuild: rendered.isIsolatedSubbuild,
+                  studAndHoleCheck: verdict.studAndHoleCheck,
+                  modelUsed: verdict.modelUsed,
+                },
+                null,
+                2
+              ),
+            },
+          ],
+          details: verdict,
+        };
+      }
+
+      const sideBySideBuf = stitchSideBySidePng(instrBuf, rendered.pngBuffer, 540);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                ...verdict,
+                step: `${rendered.activeStep} / ${rendered.totalSteps}`,
+                overallWorldBBox: rendered.overallBBox,
+                activeStepPlacements: rendered.placements,
+              },
+              null,
+              2
+            ),
+          },
+          {
+            type: "image",
+            mimeType: "image/png",
+            data: sideBySideBuf.toString("base64"),
+          },
+        ],
+        details: verdict,
+      };
+    },
+  });
+
+  pi.registerTool({
     name: "ldraw_render_step",
     label: "LDraw Render & Verify Step",
     description:
-      "Render an LDraw .ldr or .mpd model up to a specific stepNumber into a 2x-supersampled 3D isometric PNG with world bounding-box diagnostics for every part placed in that step. IMPORTANT: Always build and verify ONE STEP AT A TIME (Step 1 -> ldraw_render_step -> Step 2 -> ldraw_render_step) and pass instructionImagePath to compare exposed stud/hole counts before advancing.",
+      "Render an LDraw .ldr or .mpd model up to a specific stepNumber into a 2x-supersampled 3D isometric PNG with world bounding-box diagnostics and Sub-Build Isolation support (`0 FILE <submodel>.ldr`).",
     parameters: z.object({
       ldrPath: z.string().optional().describe("Path to .ldr or .mpd file"),
       ldrContent: z.string().optional().describe("Inline LDraw content (if ldrPath not provided)"),
@@ -1000,7 +1579,7 @@ export default function (pi: ExtensionAPI) {
       instructionImagePath: z
         .string()
         .optional()
-        .describe("Optional path to the reference LEGO instruction page PNG/JPG for side-by-side visual stud-count verification"),
+        .describe("Optional path to reference instruction PNG to stitch side-by-side"),
       yawDeg: z
         .number()
         .optional()
@@ -1015,7 +1594,12 @@ export default function (pi: ExtensionAPI) {
         .boolean()
         .optional()
         .default(true)
-        .describe("Draw +X (Red), -Y Up (Green), +Z (Blue) axes from world origin (0,0,0)"),
+        .describe("Draw +X (Red), -Y Up (Green), +Z (Blue) axes from origin (0,0,0)"),
+      isolateSubmodels: z
+        .boolean()
+        .optional()
+        .default(true)
+        .describe("Auto-hide main build when stepNumber is inside a submodel .ldr (default true)"),
       highlightCurrentStep: z
         .boolean()
         .optional()
@@ -1035,6 +1619,7 @@ export default function (pi: ExtensionAPI) {
         yawDeg = -35,
         pitchDeg = 30,
         showAxes = true,
+        isolateSubmodels = true,
         highlightCurrentStep = false,
         savePngPath,
       } = params as {
@@ -1045,6 +1630,7 @@ export default function (pi: ExtensionAPI) {
         yawDeg?: number;
         pitchDeg?: number;
         showAxes?: boolean;
+        isolateSubmodels?: boolean;
         highlightCurrentStep?: boolean;
         savePngPath?: string;
       };
@@ -1064,60 +1650,52 @@ export default function (pi: ExtensionAPI) {
         yawDeg,
         pitchDeg,
         showAxes,
+        isolateSubmodels,
         highlightCurrentStep,
       });
+
+      let finalPng = res.pngBuffer;
+      if (instructionImagePath) {
+        const instrAbs = path.resolve(ctx.cwd, instructionImagePath);
+        if (fs.existsSync(instrAbs) && instrAbs.toLowerCase().endsWith(".png")) {
+          finalPng = stitchSideBySidePng(fs.readFileSync(instrAbs), res.pngBuffer, 540);
+        }
+      }
 
       if (savePngPath) {
         const outAbs = path.resolve(ctx.cwd, savePngPath);
         fs.mkdirSync(path.dirname(outAbs), { recursive: true });
-        fs.writeFileSync(outAbs, res.pngBuffer);
+        fs.writeFileSync(outAbs, finalPng);
       }
-
-      const contentItems: Array<
-        | { type: "text"; text: string }
-        | { type: "image"; mimeType: string; data: string }
-      > = [
-        {
-          type: "text",
-          text: JSON.stringify(
-            {
-              renderedStep: `${res.activeStep} / ${res.totalSteps}`,
-              verificationChecklist: [
-                "1. Count exposed studs/holes on the left, middle, and right of each beam.",
-                "2. Check flush edges and part orientations against the reference instruction page.",
-                "3. Fix any 1-stud (20 LDU) or 1-plate (8 LDU) offset on THIS step before moving to the next step.",
-              ],
-              overallWorldBBox: res.overallBBox,
-              activeStepPlacements: res.placements,
-            },
-            null,
-            2
-          ),
-        },
-      ];
-
-      if (instructionImagePath) {
-        const instrAbs = path.resolve(ctx.cwd, instructionImagePath);
-        if (fs.existsSync(instrAbs)) {
-          const ext = path.extname(instrAbs).toLowerCase();
-          const mimeType = ext === ".jpg" || ext === ".jpeg" ? "image/jpeg" : "image/png";
-          contentItems.push({
-            type: "image",
-            mimeType,
-            data: fs.readFileSync(instrAbs).toString("base64"),
-          });
-        }
-      }
-
-      contentItems.push({
-        type: "image",
-        mimeType: "image/png",
-        data: res.pngBuffer.toString("base64"),
-      });
 
       return {
-        content: contentItems,
-        details: { activeStep: res.activeStep, totalSteps: res.totalSteps },
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                renderedStep: `${res.activeStep} / ${res.totalSteps}`,
+                activeModelScope: res.activeModelScope,
+                isIsolatedSubbuild: res.isIsolatedSubbuild,
+                overallWorldBBox: res.overallBBox,
+                activeStepPlacements: res.placements,
+              },
+              null,
+              2
+            ),
+          },
+          {
+            type: "image",
+            mimeType: "image/png",
+            data: finalPng.toString("base64"),
+          },
+        ],
+        details: {
+          activeStep: res.activeStep,
+          totalSteps: res.totalSteps,
+          activeModelScope: res.activeModelScope,
+          isIsolatedSubbuild: res.isIsolatedSubbuild,
+        },
       };
     },
   });
