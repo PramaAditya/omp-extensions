@@ -1165,11 +1165,12 @@ Coordinate & Unit Reference:
   * -Z goes DOWN-LEFT (towards the front).
 
 Inspection Rules:
-1. Count the exposed studs and side holes on the left, middle, and right of every visible beam/plate in Image 1 vs Image 2. Even a 1-stud (20 LDU) shift MUST be marked FAIL!
-2. Check part orientations (e.g. slope direction, gear/axle alignment, hub/motor orientation).
-3. Check vertical layer height (e.g. whether a brick sits at y=-24 vs y=-48, or if parts float/collide).
-4. Ignore the blue parts-callout box and step number text in the top-left of Image 1, and ignore minor shading/arrow annotations in Image 1. Focus strictly on the 3D brick assembly geometry, colors, stud counts, and relative positions.
-
+1. Count the exposed studs and side holes on the left, middle, and right of every visible beam/plate in Image 1 vs Image 2. Even a 1-stud (20 LDU) or 1-hole shift MUST be marked FAIL!
+2. Check part orientations (e.g. slope direction, gear/axle alignment, hub/motor orientation, wheel dish vs spoke side).
+3. CRITICAL GEAR MESHING RULE (especially '32198a.dat' Tan 20-Tooth Single-Bevel Gear): In '32198a.dat', the beveled teeth are on local -Z (Z = -7..0) and the flat back/collar is on local +Z (Z = 0..+3). When meshing with another gear (such as '32270.dat' Black 12-Tooth Bevel Gear), the beveled tooth face MUST face the mating gear (gear-to-gear), and the flat back collar MUST sit against the supporting Technic brick. If the flat back of '32198a.dat' faces the mating gear (for example, using matrix '0 0 1 0 1 0 -1 0 0' when the mating gear is at +X, instead of '0 0 -1 0 1 0 1 0 0'), you MUST return "status": "FAIL"!
+4. SEATED POSITION RULE FOR RED ARROWS: LDraw .ldr/.mpd is an additive format where parts placed in Step N cannot move in Step N+1. Therefore, when Image 1 shows a red insertion arrow sliding a brick, axle, bush, or gear into place, Image 2 is REQUIRED to place that part at its final seated destination (at the tip of the red arrow). Do NOT mark a step FAIL simply because a sliding part is already fully seated at the red arrow's destination; instead verify that it is seated in the exact hole/stud indicated by the arrow.
+5. Check vertical layer height (e.g. whether a brick sits at y=-24 vs y=-48, or if parts float/collide).
+6. Ignore the blue parts-callout box and step number text in the top-left of Image 1. Focus strictly on the 3D brick assembly geometry, colors, stud/hole counts, gear meshing, and relative positions.
 Return ONLY valid JSON matching this exact schema:
 {
   "status": "PASS" | "FAIL",

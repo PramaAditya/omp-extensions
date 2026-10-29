@@ -171,6 +171,7 @@ Both `ldraw_verify_step` / `ldraw_render_step` and `RekaStudio`'s `LDrawStepView
 | Worm Gear (2 Module) | `32905.dat` | `71` | Fits inside `6588.dat`. |
 | Technic Wedge Belt Wheel (Pulley) | `4185.dat` | `43` | `Trans_Light_Blue` pulley wheel. |
 | Gear 20 Tooth Double Bevel | `32269.dat` | `0` | Black 20-tooth bevel gear (`18575` mold). |
+| Gear 20 Tooth Single Bevel | `32198a.dat` | `19` | **QUIRK:** Bevel teeth are on `local -Z` (`Z[-7..0]`), flat back collar is on `local +Z` (`Z[0..3]`). To face teeth toward `+X`, use `0 0 -1 0 1 0 1 0 0`! |
 | Gear 12 Tooth Double Bevel | `32270.dat` | `0` | Black 12-tooth bevel gear. |
 | Gear 24 Tooth Spur | `3648b.dat` | `72` | Dark Bluish Grey 24-tooth gear (`24505` mold). |
 | Gear 8 Tooth | `10928.dat` | `72` | Dark Bluish Grey 8-tooth gear. |
@@ -194,3 +195,30 @@ In official LEGO Education WeDo 2.0 instruction booklets, attaching a tethered e
 * **NEVER** split a tethered electronic part's cable/plug (`u9219.dat` + cable) and its body (`21980.dat`, `20841.dat`, or `20844.dat`) across two separate `0 STEP` blocks!
 * Physically, the body, ribbon cable, and plug are **one inseparable hardware unit**. Splitting them causes a disembodied cable/plug to float in mid-air on the first step.
 * **ALWAYS combine those two booklet pages into ONE atomic LDraw `0 STEP`**, placing the motor/sensor body at its final mounted stud coordinates (`21980.dat` / `20841.dat` / `20844.dat`), the plug (`u9219.dat`) inside the target Smart Hub I/O port, and the connecting ribbon cable (`<name>_cable.dat`) together in that single step, and verify it against the second (mounted) instruction page image.
+
+---
+
+## 7. Mechanical & Asymmetric Part Quirks (Must Check Before Placing)
+
+### A. Single-Bevel Gear `32198a.dat` (Tan 20-Tooth Bevel Gear) Orientation
+* **Local Geometry Quirk:** Unlike double-bevel gears (`32269.dat`, `32270.dat`) which are symmetric along `Z[-10..10]`, the Tan 20-Tooth Single-Bevel Gear (`32198a.dat`, mold `32198`) is **asymmetric**:
+  * **`local -Z` (`Z = -7..0`)**: The **20 beveled gear teeth** (`toothb20.dat`).
+  * **`local +Z` (`Z = 0..+3`)**: The **flat back disk and hub collar** (`3-16cylo.dat`).
+* **Gear-to-Gear Meshing Rule:** The beveled tooth face (`local -Z`) **MUST** face the mating bevel gear (e.g., `32270.dat`), and the flat back collar (`local +Z`) **MUST** sit flush against the supporting Technic brick:
+  * Teeth facing **`+X`** (collar against brick at `-X`): use matrix **`0 0 -1 0 1 0 1 0 0`** (and offset `x = brickFaceX + 3`, e.g., `x = -17` when brick inner face is at `x = -20`).
+  * Teeth facing **`-X`** (collar against brick at `+X`): use matrix **`0 0 1 0 1 0 -1 0 0`** (and offset `x = brickFaceX - 3`).
+  * **NEVER** place the flat back against the mating gear!
+
+### B. Technic Angle Connector #3 (`157.5°`, `32016.dat`) & Off-Road Wheels (`55982.dat` + `56891.dat`)
+* **Local Geometry of `32016.dat`:**
+  * Central pin hole is at `(0, 0, 0)` with hole axis along `X[-10..10]`.
+  * Straight axle socket extends along `local -Z` (`Z = -10..-30`, tip at `Z = -30`).
+  * Angled (`22.5°` bend = `157.5°` supplement) axle socket extends along unit vector $\vec{u}_{\text{local}} = (0, -\sin 22.5^\circ, \cos 22.5^\circ) = (0, -0.38268, 0.92388)$ from `10 LDU` to `30 LDU`.
+* **Seating Depth of `55982.dat` (Rim) + `56891.dat` (Balloon Tyre) on `32016.dat`:**
+  * `55982.dat` and `56891.dat` share the **exact same origin and rotation matrix**.
+  * `55982.dat` has its spoked inner hub on `local +Z` and its deep concave dish on `local -Z`.
+  * Because `55982.dat`'s internal axle stopper is at `local Z = +12` while its outer rim/tyre extends to `local Z = +17.5`, pushing the wheel onto a `3M` axle (`4519.dat`) mounted in `32016.dat`'s angled arm seats the wheel center at **distance `36 LDU`** from `32016.dat`'s origin along the angled unit vector $\vec{u}$ (so the tyre's inner sidewall overlaps the neck of `32016.dat` up to `18.5 LDU` from the center pin hole).
+
+### C. Red Insertion Arrows in Instruction Booklets (Additive Seated Rule)
+* LEGO instruction pages frequently depict axles, bushes, pins, or bricks mid-slide with a red arrow pointing to their destination hole/stud.
+* Because LDraw `.ldr` / `.mpd` is strictly additive (parts placed in Step $N$ cannot move in Step $N+1$), **always place the part at its fully seated final coordinate** (at the tip of the red arrow) on the step where it is introduced.
