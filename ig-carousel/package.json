@@ -1,0 +1,10 @@
+{
+  "name": "ig-carousel",
+  "version": "1.0.0",
+  "description": "Create and queue AA Geopolitik & IG News Maker Bot carousels directly from OMP chat",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
