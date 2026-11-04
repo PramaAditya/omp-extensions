@@ -1,0 +1,10 @@
+{
+  "name": "new-session",
+  "version": "1.0.0",
+  "description": "Adds --new CLI flag to start a fresh persistent session when autoResume is enabled",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
