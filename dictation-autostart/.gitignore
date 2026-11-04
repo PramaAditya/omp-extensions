@@ -1,0 +1,23 @@
+# Ignore state files
+.state.txt
+
+# Ignore temporary audio files
+*.wav
+*.mp3_temp
+
+# Ignore Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore local system/IDE files
+.DS_Store
+.vscode/
+.idea/
+node_modules/
+
+# Ignore environment & runtime logs
+.env
+.env.*
+launch_error.log
