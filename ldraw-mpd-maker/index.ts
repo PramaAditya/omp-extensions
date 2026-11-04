@@ -348,6 +348,10 @@ export function stitchSideBySidePng(
   rightPngBuf: Buffer,
   targetH = 540
 ): Buffer {
+  const isPng = leftPngBuf.length >= 8 && leftPngBuf[0] === 0x89 && leftPngBuf[1] === 0x50 && leftPngBuf[2] === 0x4e && leftPngBuf[3] === 0x47;
+  if (!isPng) {
+    return rightPngBuf;
+  }
   const left = decodePngToRGBA(leftPngBuf);
   const right = decodePngToRGBA(rightPngBuf);
   const leftW = Math.round((left.width / left.height) * targetH);
@@ -427,6 +431,7 @@ export function renderLDrawToPngAndAnalyze(
     pitchDeg?: number;
     highlightCurrentStep?: boolean;
     isolateSubmodels?: boolean;
+    transparentBackground?: boolean;
   } = {}
 ): {
   pngBuffer: Buffer;
@@ -456,6 +461,7 @@ export function renderLDrawToPngAndAnalyze(
   const pitchDeg = options.pitchDeg ?? 30;
   const highlightCurrentStep = options.highlightCurrentStep ?? false;
   const isolateSubmodels = options.isolateSubmodels ?? true;
+  const transparentBackground = options.transparentBackground ?? false;
 
   const embedded = new Map<string, string[]>();
   let mainModelName = "main.ldr";
@@ -834,7 +840,7 @@ export function renderLDrawToPngAndAnalyze(
     return [(sx - cxWorld) * scale + W / 2, (sy - cyWorld) * scale + H / 2, sz];
   }
 
-  const rgba = Buffer.alloc(W * H * 4, 255);
+  const rgba = Buffer.alloc(W * H * 4, transparentBackground ? 0 : 255);
   const zbuf = new Float32Array(W * H).fill(Infinity);
   const lx = -0.45,
     ly = -0.75,
@@ -892,13 +898,18 @@ export function renderLDrawToPngAndAnalyze(
             const pIdx = idx * 4;
             if (t.alpha < 255) {
               const a = t.alpha / 255;
-              rgba[pIdx] = Math.round(r * a + rgba[pIdx] * (1 - a));
-              rgba[pIdx + 1] = Math.round(g * a + rgba[pIdx + 1] * (1 - a));
-              rgba[pIdx + 2] = Math.round(b * a + rgba[pIdx + 2] * (1 - a));
+              const bgR = rgba[pIdx + 3] > 0 ? rgba[pIdx] : 255;
+              const bgG = rgba[pIdx + 3] > 0 ? rgba[pIdx + 1] : 255;
+              const bgB = rgba[pIdx + 3] > 0 ? rgba[pIdx + 2] : 255;
+              rgba[pIdx] = Math.round(r * a + bgR * (1 - a));
+              rgba[pIdx + 1] = Math.round(g * a + bgG * (1 - a));
+              rgba[pIdx + 2] = Math.round(b * a + bgB * (1 - a));
+              rgba[pIdx + 3] = Math.max(rgba[pIdx + 3], t.alpha);
             } else {
               rgba[pIdx] = r;
               rgba[pIdx + 1] = g;
               rgba[pIdx + 2] = b;
+              rgba[pIdx + 3] = 255;
             }
           }
         }
@@ -934,6 +945,7 @@ export function renderLDrawToPngAndAnalyze(
               rgba[pIdx] = rgb[0];
               rgba[pIdx + 1] = rgb[1];
               rgba[pIdx + 2] = rgb[2];
+              rgba[pIdx + 3] = 255;
             }
           }
         }
@@ -954,22 +966,32 @@ export function renderLDrawToPngAndAnalyze(
   const finalRgba = Buffer.alloc(outW * outH * 4);
   for (let y = 0; y < outH; y++) {
     for (let x = 0; x < outW; x++) {
-      let r = 0,
-        g = 0,
-        b = 0;
+      let sumR = 0,
+        sumG = 0,
+        sumB = 0,
+        sumA = 0;
       for (let sy = 0; sy < ss; sy++) {
         for (let sx = 0; sx < ss; sx++) {
           const idx = ((y * ss + sy) * W + (x * ss + sx)) * 4;
-          r += rgba[idx];
-          g += rgba[idx + 1];
-          b += rgba[idx + 2];
+          const a = rgba[idx + 3];
+          sumR += rgba[idx] * a;
+          sumG += rgba[idx + 1] * a;
+          sumB += rgba[idx + 2] * a;
+          sumA += a;
         }
       }
       const oIdx = (y * outW + x) * 4;
-      finalRgba[oIdx] = r >> 2;
-      finalRgba[oIdx + 1] = g >> 2;
-      finalRgba[oIdx + 2] = b >> 2;
-      finalRgba[oIdx + 3] = 255;
+      if (sumA > 0) {
+        finalRgba[oIdx] = Math.round(sumR / sumA);
+        finalRgba[oIdx + 1] = Math.round(sumG / sumA);
+        finalRgba[oIdx + 2] = Math.round(sumB / sumA);
+        finalRgba[oIdx + 3] = transparentBackground ? Math.round(sumA / (ss * ss)) : 255;
+      } else {
+        finalRgba[oIdx] = transparentBackground ? 0 : 255;
+        finalRgba[oIdx + 1] = transparentBackground ? 0 : 255;
+        finalRgba[oIdx + 2] = transparentBackground ? 0 : 255;
+        finalRgba[oIdx + 3] = transparentBackground ? 0 : 255;
+      }
     }
   }
 
