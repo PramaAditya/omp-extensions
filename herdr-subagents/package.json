@@ -1,0 +1,10 @@
+{
+  "name": "herdr-subagents",
+  "version": "1.0.0",
+  "description": "Exports live OMP subagent state and activity for Herdr Agents sidebar peek",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
