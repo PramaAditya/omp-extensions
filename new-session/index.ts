@@ -19,7 +19,7 @@ interface PiHostInternals {
 }
 
 export default function newSessionExtension(pi: ExtensionAPI): void {
-	let handledStartupNew = false;
+	let handledStartup = false;
 
 	pi.registerFlag("new", {
 		description: "Start a fresh persistent session (bypasses autoResume)",
@@ -28,14 +28,13 @@ export default function newSessionExtension(pi: ExtensionAPI): void {
 	});
 
 	pi.on("session_start", async (_event, ctx) => {
-		if (handledStartupNew) return;
-		if (pi.getFlag("new") !== true) return;
+		if (handledStartup) return;
+		const isBrowserRelay = process.env.PI_SESSION_ORIGIN === "chrome";
+		if (pi.getFlag("new") !== true && !isBrowserRelay) return;
 		if (ctx.agent.kind !== "main") return;
 
-		handledStartupNew = true;
-
+		handledStartup = true;
 		if (ctx.sessionManager.getEntries().length === 0) return;
-
 		if (!("pi" in pi) || !pi.pi || typeof pi.pi !== "object") return;
 		// Host API object attached to ExtensionAPI at runtime
 		const host = pi.pi as PiHostInternals;
