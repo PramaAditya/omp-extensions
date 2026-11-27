@@ -1,0 +1,10 @@
+{
+  "name": "edit_video",
+  "version": "1.0.0",
+  "description": "Modular video editing toolset for omp (Modal GPU primary with local fallback)",
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
