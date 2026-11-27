@@ -1,7 +1,7 @@
 {
   "name": "read_video",
   "version": "1.0.0",
-  "description": "Native multimodal video analysis via Gemini 3.5 Flash Lite with exhaustive accessibility-focused visual and auditory description",
+  "description": "Role-aware audio and video analysis through shared Gemini media tooling",
   "omp": {
     "extensions": [
       "./index.ts"

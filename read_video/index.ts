@@ -1,31 +1,46 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { constants, existsSync, readFileSync, statSync } from "node:fs";
-import { access, readFile } from "node:fs/promises";
-import { basename, extname, join, resolve } from "node:path";
-import { homedir } from "node:os";
-import { setTimeout as sleep } from "node:timers/promises";
+import { executeMediaAnalysis, mediaKindFromPath, type MediaKind } from "./media.ts";
+import { executeVideoInspect, type InspectVideoParams } from "./inspect.ts";
+import { executeMediaTranscribe, type TranscribeMediaParams } from "./transcribe.ts";
 
-const MIME_MAP: Record<string, string> = {
-	".mp4": "video/mp4",
-	".mov": "video/quicktime",
-	".webm": "video/webm",
-	".mkv": "video/x-matroska",
-	".avi": "video/x-msvideo",
-	".m4v": "video/mp4",
-	".wmv": "video/x-ms-wmv",
-	".flv": "video/x-flv",
-	".3gp": "video/3gpp"
-};
+const MEDIA_GUIDANCE_MARKER = "[OMP media routing]";
 
-const INLINE_SIZE_LIMIT = 20 * 1024 * 1024; // 20 MB
+function detectMediaPaths(text: string): Record<MediaKind, string[]> {
+	const detected: Record<MediaKind, string[]> = { audio: [], video: [] };
+	for (const token of text.split(/\s+/)) {
+		const path = token.replace(/^["'`(<\[]+/, "").replace(/["'`>)\].,!?;:]+$/, "");
+		if (!path || /^https?:\/\//i.test(path)) continue;
+		const kind = mediaKindFromPath(path);
+		if (kind) detected[kind].push(path);
+	}
+	return detected;
+}
 
 export default function (pi: ExtensionAPI) {
 	const { z } = pi.zod;
 
 	pi.registerTool({
+		name: "read_audio",
+		label: "read_audio",
+		description: "Analyze, transcribe, and describe a local audio file using the Google model configured in modelRoles.audio, with modelRoles.vision as fallback.",
+		parameters: z.object({
+			path: z.string().describe("Path to the local audio file (relative to workspace or absolute)"),
+			prompt: z.string().optional().describe("Additional questions or areas of focus for the audio analysis"),
+			detailLevel: z.enum(["exhaustive", "transcript", "summary"])
+				.optional()
+				.default("exhaustive")
+				.describe("Level of detail: exhaustive audio description, verbatim transcript, or concise summary"),
+		}),
+		async execute(_toolCallId, params, signal, onUpdate, ctx) {
+			const { path, prompt, detailLevel } = params as { path: string; prompt?: string; detailLevel: string };
+			return executeMediaAnalysis({ kind: "audio", path, prompt, detailLevel, ctx, signal, onUpdate });
+		},
+	});
+
+	pi.registerTool({
 		name: "read_video",
 		label: "read_video",
-		description: "Analyze and describe any local video file (.mp4, .mov, .mkv, .webm, etc.) natively using Google Gemini 3.5 Flash Lite. Delivers an extremely granular, scene-by-scene visual and auditory description designed so that someone who is blind and deaf can fully understand everything occurring in the video through text alone.",
+		description: "Analyze and describe a local video file using the Google model configured in modelRoles.video, with modelRoles.vision as fallback. Includes visual, spoken, musical, and on-screen-text analysis.",
 		parameters: z.object({
 			path: z.string().describe("Path to the local video file (relative to workspace or absolute)"),
 			prompt: z.string()
@@ -34,297 +49,151 @@ export default function (pi: ExtensionAPI) {
 			detailLevel: z.enum(["exhaustive", "chronological", "dialogue_and_action"])
 				.optional()
 				.default("exhaustive")
-				.describe("Level of detail: 'exhaustive' (ultra-detailed visual + audio + on-screen text), 'chronological' (step-by-step timestamped breakdown), or 'dialogue_and_action' (focused strictly on speech and actions).")
+				.describe("Level of detail: 'exhaustive' (ultra-detailed visual + audio + on-screen text), 'chronological' (step-by-step timestamped breakdown), or 'dialogue_and_action' (focused strictly on speech and actions)."),
 		}),
-
-		async execute(toolCallId, params, signal, onUpdate, ctx) {
+		async execute(_toolCallId, params, signal, onUpdate, ctx) {
 			const { path, prompt, detailLevel } = params as { path: string; prompt?: string; detailLevel: string };
+			return executeMediaAnalysis({ kind: "video", path, prompt, detailLevel, ctx, signal, onUpdate });
+		},
+	});
 
-			if (signal?.aborted) {
-				return { content: [{ type: "text", text: "Execution aborted by user." }], isAborted: true };
-			}
-
-			// 1. Resolve Gemini API Key
-			let apiKey = process.env.GEMINI_API_KEY;
-			if (!apiKey) {
-				const envCandidates = [
-					join(homedir(), ".omp", "agent", ".env"),
-					join(homedir(), ".pi", "agent", ".env"),
-					join(homedir(), ".pi", "agent", "auth.json")
-				];
-				for (const cand of envCandidates) {
-					try {
-						if (existsSync(cand)) {
-							const content = readFileSync(cand, "utf-8");
-							if (cand.endsWith(".json")) {
-								const parsed = JSON.parse(content);
-								if (parsed?.google?.key) {
-									apiKey = parsed.google.key;
-									break;
-								}
-							} else {
-								const match = content.match(/^GEMINI_API_KEY=(.+)$/m);
-								if (match?.[1]) {
-									apiKey = match[1].trim().replace(/^["']|["']$/g, "");
-									break;
-								}
-							}
-						}
-					} catch {}
-				}
-			}
-
-			if (!apiKey) {
-				return {
-					content: [
-						{ type: "text", text: "Error: GEMINI_API_KEY is not set in environment or agent config." }
-					],
-					isError: true
-				};
-			}
-
-			// 2. Validate file existence and determine mime type
-			const absolutePath = resolve(ctx.cwd, path);
-			try {
-				await access(absolutePath, constants.R_OK);
-			} catch {
-				return {
-					content: [
-						{ type: "text", text: `Error: Video file not found or inaccessible at "${path}" (resolved: ${absolutePath}).` }
-					],
-					isError: true
-				};
-			}
-
-			const ext = extname(absolutePath).toLowerCase();
-			const mimeType = MIME_MAP[ext] || "video/mp4";
-			const fileStats = statSync(absolutePath);
-			const fileSizeMb = (fileStats.size / (1024 * 1024)).toFixed(2);
-			const fileName = basename(absolutePath);
-
-			if (ctx.hasUI) {
-				ctx.ui.notify(`Processing native video with Gemini 3.5 Flash Lite: ${fileName} (${fileSizeMb} MB)`, "info");
-			}
-
-			onUpdate?.({
-				content: [{
-					type: "text",
-					text: `🎬 Menyiapkan analisis video native: **${fileName}** (${fileSizeMb} MB)\nModel: Google Gemini 3.5 Flash Lite\nMode: Aksesibilitas Total (Deskripsi Detail Visual & Auditori)`
-				}]
+	pi.registerTool({
+		name: "inspect_video",
+		label: "inspect_video",
+		description:
+			"Fast local FFmpeg/FFprobe video inspector ($0 API cost). Modes: 'probe' (resolution, FPS, duration, codecs, audio), 'cuts' (scene-change timestamps + shot list, optionally with preview frames), or 'frames' (extract exact timestamps, consecutive frame bursts, or cropped regions and return them inline as images to inspect directly).",
+		parameters: z.object({
+			path: z.string().describe("Path to the local video file (relative to workspace or absolute)"),
+			mode: z
+				.enum(["probe", "cuts", "frames"])
+				.optional()
+				.default("probe")
+				.describe("'probe' for metadata, 'cuts' for scene-change timestamps, 'frames' to extract and view images inline"),
+			timestamps: z
+				.array(z.number().nonnegative())
+				.optional()
+				.describe("For mode='frames': exact timestamps in seconds to capture (e.g. [0.5, 2.35, 6.0])"),
+			start: z.number().nonnegative().optional().describe("Window start time in seconds (for 'frames' range or 'cuts')"),
+			end: z.number().nonnegative().optional().describe("Window end time in seconds (for 'frames' range or 'cuts')"),
+			fps: z
+				.number()
+				.positive()
+				.max(60)
+				.optional()
+				.describe("For mode='frames' with start/end: sample rate in frames/sec (omit for consecutive native frames on short windows or even sampling)"),
+			maxFrames: z
+				.number()
+				.int()
+				.min(1)
+				.max(16)
+				.optional()
+				.describe("Maximum inline frames to return (default 8, max 16)"),
+			threshold: z
+				.number()
+				.min(0.05)
+				.max(0.95)
+				.optional()
+				.describe("For mode='cuts': scene-change sensitivity 0.05–0.95 (default 0.3; lower catches subtle UI changes)"),
+			withFrames: z
+				.boolean()
+				.optional()
+				.default(false)
+				.describe("For mode='cuts': also extract and attach one frame per detected shot (up to maxFrames)"),
+			crop: z
+				.object({
+					x: z.number().nonnegative(),
+					y: z.number().nonnegative(),
+					width: z.number().positive(),
+					height: z.number().positive(),
+				})
+				.optional()
+				.describe("For mode='frames' or cuts withFrames: crop region in source pixels before scaling"),
+			maxWidth: z
+				.number()
+				.int()
+				.min(120)
+				.max(3840)
+				.optional()
+				.describe("Max output image width in pixels (default 960; never upscales)"),
+			format: z
+				.enum(["jpeg", "png"])
+				.optional()
+				.default("jpeg")
+				.describe("Image format: 'jpeg' (compact default) or 'png' (pixel-exact UI/asset extraction)"),
+			outDir: z
+				.string()
+				.optional()
+				.describe("Optional directory to persist extracted frames on disk (otherwise temporary and auto-cleaned)"),
+		}),
+		async execute(_toolCallId, params, signal, onUpdate, ctx) {
+			return executeVideoInspect({
+				params: params as InspectVideoParams,
+				ctx,
+				signal,
+				onUpdate,
 			});
+		},
+	});
 
-			// 3. Build comprehensive accessibility prompt
-			const systemDirective = `Anda adalah sistem deskripsi video multimodal dengan tingkat presisi tertinggi untuk aksesibilitas total (seakan-akan audiens Anda adalah orang yang tunanetra sekaligus tunarungu).
-Audiens TIDAK BISA MELIHAT layar dan TIDAK BISA MENDENGAR audio sama sekali. Deskripsi teks Anda adalah SATU-SATUNYA cara mereka mengerti isi video secara utuh.
+	pi.registerTool({
+		name: "transcribe_media",
+		label: "transcribe_media",
+		description:
+			"Accurate word-level transcription & speaker diarization for any local audio or video file (full file or a specific [start, end] section) using local FFmpeg audio extraction + ElevenLabs Scribe. Timestamps are always aligned to the original media timeline. Optionally exports .srt subtitles or full .json word timings.",
+		parameters: z.object({
+			path: z.string().describe("Path to the local audio or video file (relative to workspace or absolute)"),
+			start: z.number().nonnegative().optional().describe("Optional start time in seconds to transcribe only a section"),
+			end: z.number().nonnegative().optional().describe("Optional end time in seconds to transcribe only a section"),
+			languageCode: z
+				.string()
+				.optional()
+				.describe("Optional primary ISO-639-1/3 language code (e.g. 'id', 'en'); omit to auto-detect"),
+			secondaryLanguageCodes: z
+				.array(z.string())
+				.optional()
+				.describe("Optional secondary language codes for code-switching (e.g. ['en'] with primary 'id'; supported by scribe_v3)"),
+			diarize: z.boolean().optional().default(true).describe("Annotate speaker changes (default true)"),
+			numSpeakers: z.number().int().min(1).max(32).optional().describe("Optional max speaker count hint (1–32)"),
+			tagAudioEvents: z.boolean().optional().default(true).describe("Tag non-speech events like (laughter), (music)"),
+			noVerbatim: z.boolean().optional().describe("If true, removes filler words and false starts"),
+			modelId: z
+				.enum(["scribe_v3", "scribe_v2"])
+				.optional()
+				.default("scribe_v3")
+				.describe("ElevenLabs Scribe model (default 'scribe_v3')"),
+			includeWords: z
+				.boolean()
+				.optional()
+				.default(false)
+				.describe("Include every word with exact start/end timestamps in the text output (great for kinetic captions)"),
+			saveSrtPath: z.string().optional().describe("Optional file path to save a ready-to-use .srt subtitle file"),
+			saveJsonPath: z
+				.string()
+				.optional()
+				.describe("Optional file path to save full structured JSON (segments + word-level timestamps)"),
+		}),
+		async execute(_toolCallId, params, signal, onUpdate, ctx) {
+			return executeMediaTranscribe({
+				params: params as TranscribeMediaParams,
+				ctx,
+				signal,
+				onUpdate,
+			});
+		},
+	});
 
-Jelaskan video ini dengan detail luar biasa dalam Bahasa Indonesia yang runut, akurat, dan kaya konteks:
-
-1. Struktur Kronologis & Timestamp ([MM:SS]):
-   - Berikan deskripsi segmen demi segmen secara berurutan sesuai timeline video.
-   - Cantumkan timestamp awal dan akhir pada setiap momen atau transisi adegan penting.
-
-2. Dimensi Visual (Pengganti Penglihatan):
-   - Latar & Suasana: setting tempat, kondisi pencahayaan, palet warna dominan, serta teknik pergerakan kamera (pan, tilt, zoom, static, shaky-cam, cut).
-   - Subjek & Karakter: penampilan fisik, busana/pakaian, ekspresi wajah, mikro-ekspresi, arah lirikan mata, gestur tangan, bahasa tubuh, dan postur.
-   - Teks Pada Layar (On-screen text / UI): transkripsikan SETIAP teks yang muncul di layar (subtitle, judul, grafik, watermark, UI interface, chat, banner, nama produk) persis seperti yang tertulis.
-   - Aksi & Interaksi: jelaskan setiap gerakan secara konkret (misal: "tangan kanannya meraih cangkir kopi putih, meniup permukaannya dua kali, lalu meminumnya perlahan").
-
-3. Dimensi Auditori (Pengganti Pendengaran):
-   - Transkripsi Dialog & Ucapan: tuliskan setiap kata yang diucapkan (verbatim) beserta identitas pembicara, intonasi/nada suara (berbisik, lantang, sarkastik, terbata-bata), tawa, desah napas, atau jeda ragu.
-   - Efek Suara (Sound Effects & Foley): deskripsikan suara lingkungan, ketukan, gemerisik baju, derit pintu, deru mesin, langkah kaki, denting kaca, dll.
-   - Musik Latar (BGM/Score): jenis musik/genre, tempo, instrumen utama yang menonjol, serta kapan volume musik naik, turun, atau mendadak berhenti.
-
-4. Makna, Pesan, & Emosi:
-   - Rangkum nuansa emosional, tensi cerita, serta tujuan atau pesan inti yang disampaikan oleh video tersebut.`;
-
-			let finalPrompt = `${systemDirective}\n\nDetail Level: ${detailLevel.toUpperCase()}`;
-			if (prompt && prompt.trim()) {
-				finalPrompt += `\n\nFokus Tambahan Pengguna:\n${prompt.trim()}`;
-			}
-
-			let uploadedFileResourceName: string | null = null;
-
-			try {
-				let videoPart: { inline_data?: { mime_type: string; data: string }; file_data?: { file_uri: string; mime_type: string } };
-
-				if (fileStats.size <= INLINE_SIZE_LIMIT) {
-					// Inline Base64 (Fast path for < 20MB)
-					onUpdate?.({
-						content: [{
-							type: "text",
-							text: `📤 Mengirim video (${fileSizeMb} MB) langsung ke Gemini 3.5 Flash Lite...`
-						}]
-					});
-					const buffer = await readFile(absolutePath, { signal });
-					videoPart = {
-						inline_data: {
-							mime_type: mimeType,
-							data: buffer.toString("base64")
-						}
-					};
-				} else {
-					// Google Gemini Files API (Resumable upload for files > 20MB up to 2GB)
-					onUpdate?.({
-						content: [{
-							type: "text",
-							text: `📤 Mengunggah video besar (${fileSizeMb} MB) ke Google Gemini Files API...`
-						}]
-					});
-
-					// Step A: Initiate resumable upload
-					const startUploadRes = await fetch(`https://generativelanguage.googleapis.com/upload/v1beta/files?key=${apiKey}`, {
-						method: "POST",
-						headers: {
-							"X-Goog-Upload-Protocol": "resumable",
-							"X-Goog-Upload-Command": "start",
-							"X-Goog-Upload-Header-Content-Length": String(fileStats.size),
-							"X-Goog-Upload-Header-Content-Type": mimeType,
-							"Content-Type": "application/json"
-						},
-						signal,
-						body: JSON.stringify({
-							file: { display_name: fileName }
-						})
-					});
-
-					if (!startUploadRes.ok) {
-						const errText = await startUploadRes.text();
-						throw new Error(`Failed to initiate Gemini file upload (${startUploadRes.status}): ${errText}`);
-					}
-
-					const uploadUrl = startUploadRes.headers.get("x-goog-upload-url");
-					if (!uploadUrl) {
-						throw new Error("Gemini did not provide a resumable upload URL.");
-					}
-
-					// Step B: Upload file binary stream / buffer
-					const fileBuffer = await readFile(absolutePath, { signal });
-					const uploadRes = await fetch(uploadUrl, {
-						method: "PUT",
-						headers: {
-							"Content-Length": String(fileStats.size),
-							"X-Goog-Upload-Offset": "0",
-							"X-Goog-Upload-Command": "upload, finalize"
-						},
-						signal,
-						body: fileBuffer
-					});
-
-					if (!uploadRes.ok) {
-						const errText = await uploadRes.text();
-						throw new Error(`Failed to upload file content to Gemini (${uploadRes.status}): ${errText}`);
-					}
-
-					const uploadData = await uploadRes.json();
-					uploadedFileResourceName = uploadData.file?.name;
-					let fileState = uploadData.file?.state;
-					const fileUri = uploadData.file?.uri;
-
-					// Step C: Poll until file state is ACTIVE
-					let attempts = 0;
-					while (fileState === "PROCESSING" && attempts < 60) {
-						if (signal?.aborted) throw new Error("Processing aborted by user.");
-						onUpdate?.({
-							content: [{
-								type: "text",
-								text: `⏳ Google Gemini sedang memproses video (${fileName})... Menunggu status ACTIVE.`
-							}]
-						});
-						await sleep(3000);
-						attempts++;
-
-						const pollRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/${uploadedFileResourceName}?key=${apiKey}`, { signal });
-						if (pollRes.ok) {
-							const pollData = await pollRes.json();
-							fileState = pollData.state;
-						}
-					}
-
-					if (fileState !== "ACTIVE") {
-						throw new Error(`Gemini video processing did not reach ACTIVE state (current: ${fileState}).`);
-					}
-
-					videoPart = {
-						file_data: {
-							file_uri: fileUri,
-							mime_type: mimeType
-						}
-					};
-				}
-
-				// Generate Content with Gemini 3.5 Flash Lite
-				onUpdate?.({
-					content: [{
-						type: "text",
-						text: `🧠 Gemini 3.5 Flash Lite sedang menganalisis seluruh visual & audio video...`
-					}]
-				});
-
-				const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`;
-				const response = await fetch(geminiUrl, {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					signal,
-					body: JSON.stringify({
-						contents: [
-							{
-								parts: [
-									{ text: finalPrompt },
-									videoPart
-								]
-							}
-						]
-					})
-				});
-
-				if (!response.ok) {
-					const errorText = await response.text();
-					throw new Error(`Gemini API error (${response.status}): ${errorText}`);
-				}
-
-				const responseData = await response.json();
-				const textResult = responseData.candidates?.[0]?.content?.parts?.[0]?.text;
-
-				if (!textResult) {
-					throw new Error("Gemini returned an empty analysis result.");
-				}
-
-				return {
-					content: [
-						{
-							type: "text",
-							text: `### 🎬 Analisis Video Lengkap: [${fileName}]\n**Model:** Google Gemini 3.5 Flash Lite | **Ukuran:** ${fileSizeMb} MB | **Mime:** ${mimeType}\n\n${textResult}`
-						}
-					],
-					details: {
-						path: absolutePath,
-						fileName,
-						fileSizeMb,
-						model: "gemini-3.5-flash-lite",
-						detailLevel
-					}
-				};
-			} catch (error: unknown) {
-				const errMessage = error instanceof Error ? error.message : String(error);
-				return {
-					content: [
-						{
-							type: "text",
-							text: `Gagal menganalisis video dengan Gemini 3.5 Flash Lite:\n${errMessage}`
-						}
-					],
-					isError: true
-				};
-			} finally {
-				// Cleanup temporary file in Gemini Files API if one was uploaded
-				if (uploadedFileResourceName) {
-					try {
-						await fetch(`https://generativelanguage.googleapis.com/v1beta/${uploadedFileResourceName}?key=${apiKey}`, {
-							method: "DELETE"
-						});
-					} catch {}
-				}
-			}
+	pi.on("input", (event) => {
+		if (event.text.includes(MEDIA_GUIDANCE_MARKER)) return;
+		const detected = detectMediaPaths(event.text);
+		const instructions: string[] = [];
+		if (detected.audio.length > 0) {
+			instructions.push(`Audio path terdeteksi: ${detected.audio.join(", ")}. Gunakan read_audio untuk pemahaman isi+nuansa audio, atau transcribe_media untuk transkrip presisi + timestamp kata/speaker/SRT; jangan mengklaim dapat mendengarnya secara langsung.`);
 		}
+		if (detected.video.length > 0) {
+			instructions.push(`Video path terdeteksi: ${detected.video.join(", ")}. Gunakan read_video untuk pemahaman visual+audio menyeluruh, inspect_video untuk metadata/cut/frame gambar, dan/atau transcribe_media untuk transkrip presisi + timestamp kata/SRT; jangan mengklaim dapat menontonnya secara langsung.`);
+		}
+		if (instructions.length === 0) return;
+		return { text: `${event.text}\n\n${MEDIA_GUIDANCE_MARKER}\n${instructions.join("\n")}` };
 	});
 }
+
