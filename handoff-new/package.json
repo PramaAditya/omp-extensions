@@ -1,0 +1,8 @@
+{
+  "name": "handoff-new",
+  "version": "1.0.0",
+  "description": "Create a new session seeded with a handoff summary from the current session",
+  "omp": {
+    "extensions": ["./index.ts"]
+  }
+}
