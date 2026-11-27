@@ -1,0 +1,8 @@
+{
+  "name": "restart",
+  "version": "1.0.0",
+  "description": "Restart omp via exit code 42 for shell wrapper auto-reopen",
+  "omp": {
+    "extensions": ["./index.ts"]
+  }
+}
