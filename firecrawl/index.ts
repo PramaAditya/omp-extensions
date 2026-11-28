@@ -4,25 +4,38 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
 
-interface PiInternals {
-	truncateHead: (content: string, options: { maxBytes?: number; maxLines?: number }) => {
-		content: string;
-		truncated: boolean;
-		bytesBefore: number;
-		bytesAfter: number;
-		outputLines: number;
-		totalLines: number;
-		outputBytes: number;
-		totalBytes: number;
+const DEFAULT_MAX_BYTES = 50 * 1024;
+const DEFAULT_MAX_LINES = 2000;
+
+function formatSize(bytes: number): string {
+	if (bytes < 1024) return `${bytes} B`;
+	if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+	return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function truncateHead(content: string, options: { maxBytes?: number; maxLines?: number } = {}) {
+	const maxBytes = options.maxBytes ?? DEFAULT_MAX_BYTES;
+	const maxLines = options.maxLines ?? DEFAULT_MAX_LINES;
+	const totalBytes = Buffer.byteLength(content, "utf8");
+	const lines = content.split(/\r?\n/);
+	let output = lines.slice(0, maxLines).join("\n");
+	const outputBuffer = Buffer.from(output, "utf8");
+	if (outputBuffer.length > maxBytes) {
+		output = outputBuffer.subarray(0, maxBytes).toString("utf8");
+	}
+	const outputBytes = Buffer.byteLength(output, "utf8");
+	return {
+		content: output,
+		truncated: outputBytes < totalBytes || lines.length > maxLines,
+		outputLines: output ? output.split(/\r?\n/).length : 0,
+		totalLines: lines.length,
+		outputBytes,
+		totalBytes,
 	};
-	formatSize: (bytes: number) => string;
-	DEFAULT_MAX_BYTES: number;
-	DEFAULT_MAX_LINES: number;
 }
 
 export default function firecrawlExtension(pi: ExtensionAPI) {
 	const { z } = pi.zod;
-	const { truncateHead, formatSize, DEFAULT_MAX_BYTES, DEFAULT_MAX_LINES } = (pi as unknown as { pi: PiInternals }).pi;
 
 	pi.registerTool({
 		name: "firecrawl_scrape",
@@ -38,7 +51,7 @@ export default function firecrawlExtension(pi: ExtensionAPI) {
 			onlyMainContent: z.boolean().optional().default(true).describe("Only extract the main content, excluding navs/footers. Default: true")
 		}),
 		async execute(toolCallId, params, signal, onUpdate, ctx) {
-			if (signal?.aborted) return { content: [{ type: "text", text: "Cancelled" }] };
+			if (signal?.aborted) return { content: [{ type: "text", text: "Cancelled" }], isAborted: true };
 
 			const { url, onlyMainContent = true } = params;
 
@@ -61,19 +74,25 @@ export default function firecrawlExtension(pi: ExtensionAPI) {
 			}
 
 			// 2. Fetch from Firecrawl API
-			const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
-				method: "POST",
-				headers: {
-					"Authorization": `Bearer ${apiKey}`,
-					"Content-Type": "application/json"
-				},
-				body: JSON.stringify({
-					url,
-					formats: ["markdown"],
-					onlyMainContent
-				}),
-				signal
-			});
+			let res: Response;
+			try {
+				res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+					method: "POST",
+					headers: {
+						"Authorization": `Bearer ${apiKey}`,
+						"Content-Type": "application/json"
+					},
+					body: JSON.stringify({
+						url,
+						formats: ["markdown"],
+						onlyMainContent
+					}),
+					signal
+				});
+			} catch (error) {
+				if (signal?.aborted) return { content: [{ type: "text", text: "Cancelled" }], isAborted: true };
+				throw error;
+			}
 
 			if (!res.ok) {
 				const errorText = await res.text();
@@ -81,6 +100,7 @@ export default function firecrawlExtension(pi: ExtensionAPI) {
 			}
 
 			const data = await res.json();
+			if (signal?.aborted) return { content: [{ type: "text", text: "Cancelled" }], isAborted: true };
 
 			if (!data.success) {
 				throw new Error(`Firecrawl failed: ${data.error || 'Unknown error'}`);

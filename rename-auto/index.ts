@@ -1,7 +1,4 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { readFileSync, existsSync } from "node:fs";
-import { join } from "node:path";
-import { homedir } from "node:os";
 
 interface SessionEntry {
 	type: string;
@@ -11,45 +8,87 @@ interface SessionEntry {
 	};
 }
 
-interface GeminiPart {
-	text?: string;
+interface OpenAICompatibleResponse {
+	choices?: Array<{
+		message?: {
+			content?: string;
+		};
+	}>;
 }
 
-interface GeminiCandidate {
-	content?: {
-		parts?: GeminiPart[];
-	};
-}
+const REQUEST_TIMEOUT_MS = 30_000;
 
-interface GeminiResponse {
-	candidates?: GeminiCandidate[];
+function buildChatCompletionsUrl(baseUrl: string): string {
+	const trimmed = baseUrl.trim().replace(/\/+$/, "");
+	if (trimmed.endsWith("/chat/completions")) return trimmed;
+	return `${trimmed}/chat/completions`;
 }
 
 export default function (pi: ExtensionAPI) {
-	function getApiKey(): string | null {
-		let apiKey = process.env.GEMINI_API_KEY;
-		if (!apiKey) {
-			try {
-				const authPath = join(homedir(), ".pi", "agent", "auth.json");
-				const auth = JSON.parse(readFileSync(authPath, "utf-8")) as { google?: { key?: string } };
-				if (auth && auth.google && typeof auth.google.key === "string") {
-					apiKey = auth.google.key;
-				}
-			} catch (e) {}
+	async function generateOpenAICompatibleName(options: {
+		model: {
+			id: string;
+			provider: string;
+			api?: string;
+			baseUrl?: string;
+			headers?: Record<string, string>;
+			authHeader?: boolean;
+			reasoning?: boolean;
+		};
+		apiKey?: string;
+		prompt: string;
+	}): Promise<string> {
+		const { model, apiKey, prompt } = options;
+		if (!model.baseUrl) {
+			throw new Error(`Model "${model.provider}/${model.id}" does not expose a baseUrl.`);
 		}
-		return apiKey || null;
+
+		const headers: Record<string, string> = {
+			...model.headers,
+			"Content-Type": "application/json",
+		};
+		if (apiKey && model.authHeader !== false) {
+			const hasAuth = Object.keys(headers).some((key) => key.toLowerCase() === "authorization");
+			if (!hasAuth) {
+				headers.Authorization = `Bearer ${apiKey}`;
+			}
+		}
+		const body: Record<string, unknown> = {
+			model: model.id,
+			messages: [{ role: "user", content: prompt }],
+			max_tokens: 256,
+			temperature: 0.2,
+		};
+		if (model.reasoning) {
+			body.reasoning_effort = "low";
+		}
+
+		const response = await fetch(buildChatCompletionsUrl(model.baseUrl), {
+			method: "POST",
+			headers,
+			signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+			body: JSON.stringify(body),
+		});
+
+		if (!response.ok) {
+			const errorBody = await response.text();
+			throw new Error(`${model.provider} API status ${response.status}${errorBody ? `: ${errorBody.slice(0, 200)}` : ""}`);
+		}
+
+		const resData = await response.json() as OpenAICompatibleResponse;
+		const content = resData.choices?.[0]?.message?.content;
+		return typeof content === "string" ? content.trim() : "";
 	}
 
 	pi.registerCommand("rename-auto", {
 		description: "Automatically suggest and set a clean, descriptive name for the active session based on recent messages.",
 		handler: async (args, ctx) => {
-			const apiKey = getApiKey();
-			if (!apiKey) {
-				ctx.ui.notify("Error: GEMINI_API_KEY is not configured.", "error");
-				return;
-			}
+			const notify = (message: string, type: "info" | "warning" | "error" | "success"): void => {
+				if (ctx.hasUI) ctx.ui.notify(message, type);
+			};
 
-			ctx.ui.notify("Analyzing conversation to auto-rename...", "info");
+
+			notify("Analyzing conversation to auto-rename...", "info");
 
 			// 1. Gather recent conversation entries
 			const branchEntries = ctx.sessionManager.getBranch() as unknown as SessionEntry[];
@@ -69,15 +108,19 @@ export default function (pi: ExtensionAPI) {
 					}
 					return `${role.toUpperCase()}: ${text}`;
 				})
-				.filter(Boolean)
-				.slice(-15); // Take up to the last 15 messages for context
+				.filter(Boolean);
 
-			if (messages.length === 0) {
-				ctx.ui.notify("Not enough messages in this session to auto-rename.", "warning");
+			const selectedMessages =
+				messages.length <= 15
+					? messages
+					: [...messages.slice(0, 4), ...messages.slice(-11)];
+
+			if (selectedMessages.length === 0) {
+				notify("Not enough messages in this session to auto-rename.", "warning");
 				return;
 			}
 
-			const contextPayload = messages.join("\n\n");
+			const contextPayload = selectedMessages.join("\n\n");
 
 			const prompt = `You are a helper utility inside Oh My Pi (OMP) terminal agent.
 Based on the following conversation history, suggest a single, very concise, highly descriptive, and professional name for this terminal session (e.g. "Fix Next.js hydration error", "Deploy auth gateway", "Refactor exa search").
@@ -89,37 +132,39 @@ CONVERSATION:
 ${contextPayload}`;
 
 			try {
-				const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent?key=${apiKey}`;
-
-				const response = await fetch(geminiUrl, {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
-						contents: [
-							{ parts: [{ text: prompt }] }
-						]
-					})
-				});
-
-				if (!response.ok) {
-					throw new Error(`Gemini API status ${response.status}`);
+				const model = ctx.models.resolve("@autorename") as
+					| {
+							id: string;
+							provider: string;
+							api?: string;
+							baseUrl?: string;
+							headers?: Record<string, string>;
+							authHeader?: boolean;
+							reasoning?: boolean;
+					  }
+					| undefined;
+				if (!model) {
+					throw new Error("The @autorename model role could not be resolved.");
+				}
+				if (model.api && model.api !== "openai-completions") {
+					throw new Error(`The @autorename model role must use an OpenAI-compatible (openai-completions) model, got "${model.api}".`);
 				}
 
-				const resData = await response.json() as GeminiResponse;
-				let suggestedName = resData.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+				const registry = ctx.modelRegistry as { getApiKey?: (model: unknown) => Promise<string | undefined> | string | undefined } | undefined;
+				const apiKey = await registry?.getApiKey?.(model);
+				let suggestedName = await generateOpenAICompatibleName({ model, apiKey, prompt });
 
 				if (!suggestedName) {
-					throw new Error("No name suggested by Gemini.");
+					throw new Error(`No name suggested by ${model.provider}/${model.id}.`);
 				}
-
 				// Strip potential outer quotes or markdown
 				suggestedName = suggestedName.replace(/^["']|["']$/g, "").trim();
 
 				await pi.setSessionName(suggestedName);
-				ctx.ui.notify(`Session renamed to: "${suggestedName}"`, "success");
+				notify(`Session renamed to: "${suggestedName}"`, "success");
 			} catch (err: unknown) {
 				const errMsg = err instanceof Error ? err.message : String(err);
-				ctx.ui.notify(`Failed to auto-rename session: ${errMsg}`, "error");
+				notify(`Failed to auto-rename session: ${errMsg}`, "error");
 			}
 		}
 	});

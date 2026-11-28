@@ -1,20 +1,61 @@
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
-import { readFileSync, existsSync } from "fs";
-import { join } from "path";
-import { homedir } from "os";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { homedir } from "node:os";
 
-// Helper function to extract Exa key from central auth.json
-function getExaApiKey(): string | undefined {
-  const authPath = join(homedir(), ".pi/agent/auth.json");
-  if (existsSync(authPath)) {
-    try {
-      const data = JSON.parse(readFileSync(authPath, "utf-8"));
-      return data?.exa?.key;
-    } catch (e) {
-      return undefined;
-    }
+const MAX_DOCUMENT_BYTES = 64 * 1024;
+const MAX_TOTAL_CONTENT_BYTES = 256 * 1024;
+const MAX_SCRAPE_RESPONSE_BYTES = 2 * 1024 * 1024;
+
+let cachedExaApiKey: Promise<string | undefined> | undefined;
+
+async function resolveExaApiKey(): Promise<string | undefined> {
+  try {
+    const authPath = join(homedir(), ".pi", "agent", "auth.json");
+    const data = JSON.parse(await readFile(authPath, "utf-8"));
+    return data?.exa?.key || process.env.EXA_API_KEY;
+  } catch {
+    return process.env.EXA_API_KEY;
   }
-  return process.env.EXA_API_KEY;
+}
+
+function getExaApiKey(): Promise<string | undefined> {
+  cachedExaApiKey ??= resolveExaApiKey();
+  return cachedExaApiKey;
+}
+
+async function readBoundedText(response: Response, maxBytes: number): Promise<string> {
+  const declaredLength = Number(response.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    await response.body?.cancel();
+    throw new Error(`Exa response exceeds the ${maxBytes}-byte limit`);
+  }
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks: Buffer[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        throw new Error(`Exa response exceeds the ${maxBytes}-byte limit`);
+      }
+      chunks.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength));
+    }
+    return Buffer.concat(chunks, totalBytes).toString("utf-8");
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+function truncateUtf8(text: string, maxBytes: number): { text: string; byteLength: number; truncated: boolean } {
+  const bytes = Buffer.from(text, "utf-8");
+  if (bytes.length <= maxBytes) return { text, byteLength: bytes.length, truncated: false };
+  const truncatedText = bytes.subarray(0, maxBytes).toString("utf-8");
+  return { text: truncatedText, byteLength: Buffer.byteLength(truncatedText), truncated: true };
 }
 
 export default function (pi: ExtensionAPI) {
@@ -39,10 +80,13 @@ export default function (pi: ExtensionAPI) {
 
     async execute(toolCallId, params, signal, onUpdate, ctx) {
       if (signal?.aborted) {
-        return { content: [{ type: "text", text: "Aborted by user." }] };
+        return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
       }
 
-      const apiKey = getExaApiKey();
+      const apiKey = await getExaApiKey();
+      if (signal?.aborted) {
+        return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+      }
       if (!apiKey) {
         return {
           content: [{ type: "text", text: "Error: Exa API Key not configured in ~/.pi/agent/auth.json" }],
@@ -71,12 +115,15 @@ export default function (pi: ExtensionAPI) {
         });
 
         if (!response.ok) {
-          const errText = await response.text();
+          const errText = await readBoundedText(response, 64 * 1024);
           throw new Error(`Exa API returned ${response.status}: ${errText}`);
         }
 
         const data: any = await response.json();
         const results = data.results || [];
+        if (signal?.aborted) {
+          return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+        }
 
         if (results.length === 0) {
           return {
@@ -86,7 +133,10 @@ export default function (pi: ExtensionAPI) {
 
         // Format search results cleanly for the LLM
         let textResult = `Exa Search results for: "${params.query}"\n\n`;
-        results.forEach((r: any, idx: number) => {
+        for (const [idx, r] of results.entries()) {
+          if (signal?.aborted) {
+            return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+          }
           textResult += `[${idx + 1}] ${r.title}\n`;
           textResult += `URL: ${r.url}\n`;
           if (r.publishedDate) {
@@ -96,15 +146,19 @@ export default function (pi: ExtensionAPI) {
             textResult += `Relevance Score: ${Math.round(r.score * 100)}%\n`;
           }
           textResult += `\n`;
-        });
+        }
 
         return {
           content: [{ type: "text", text: textResult }],
           details: { query: params.query, numResults: params.numResults, type: params.type, resultCount: results.length }
         };
-      } catch (err: any) {
+      } catch (err: unknown) {
+        if (signal?.aborted) {
+          return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+        }
+        const message = err instanceof Error ? err.message : String(err);
         return {
-          content: [{ type: "text", text: `Error: ${err.message}` }],
+          content: [{ type: "text", text: `Error: ${message}` }],
           isError: true
         };
       }
@@ -126,10 +180,13 @@ export default function (pi: ExtensionAPI) {
 
     async execute(toolCallId, params, signal, onUpdate, ctx) {
       if (signal?.aborted) {
-        return { content: [{ type: "text", text: "Aborted by user." }] };
+        return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
       }
 
-      const apiKey = getExaApiKey();
+      const apiKey = await getExaApiKey();
+      if (signal?.aborted) {
+        return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+      }
       if (!apiKey) {
         return {
           content: [{ type: "text", text: "Error: Exa API Key not configured in ~/.pi/agent/auth.json" }],
@@ -155,12 +212,15 @@ export default function (pi: ExtensionAPI) {
         });
 
         if (!response.ok) {
-          const errText = await response.text();
+          const errText = await readBoundedText(response, 64 * 1024);
           throw new Error(`Exa API returned ${response.status}: ${errText}`);
         }
 
-        const data: any = await response.json();
+        const data: any = JSON.parse(await readBoundedText(response, MAX_SCRAPE_RESPONSE_BYTES));
         const contents = data.results || [];
+        if (signal?.aborted) {
+          return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+        }
 
         if (contents.length === 0) {
           return {
@@ -169,20 +229,41 @@ export default function (pi: ExtensionAPI) {
         }
 
         let textResult = "";
-        contents.forEach((c: any) => {
+        let totalContentBytes = 0;
+        for (const c of contents) {
+          if (signal?.aborted) {
+            return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+          }
+          const remainingBytes = MAX_TOTAL_CONTENT_BYTES - totalContentBytes;
+          if (remainingBytes <= 0) {
+            textResult += "[Remaining content omitted: total content byte limit reached.]\n";
+            break;
+          }
+          const document = truncateUtf8(
+            typeof c.text === "string" && c.text ? c.text : "No readable content found.",
+            Math.min(MAX_DOCUMENT_BYTES, remainingBytes)
+          );
+          totalContentBytes += document.byteLength;
           textResult += `=== CONTENT FROM URL: ${c.url} ===\n`;
           textResult += `Title: ${c.title}\n\n`;
-          textResult += c.text || "No readable content found.";
+          textResult += document.text;
+          if (document.truncated) {
+            textResult += "\n[Document truncated: per-document or total content byte limit reached.]";
+          }
           textResult += `\n\n=========================================\n\n`;
-        });
+        }
 
         return {
           content: [{ type: "text", text: textResult }],
           details: { urlCount: params.urls.length, extractedCount: contents.length }
         };
-      } catch (err: any) {
+      } catch (err: unknown) {
+        if (signal?.aborted) {
+          return { content: [{ type: "text", text: "Aborted by user." }], isAborted: true };
+        }
+        const message = err instanceof Error ? err.message : String(err);
         return {
-          content: [{ type: "text", text: `Error: ${err.message}` }],
+          content: [{ type: "text", text: `Error: ${message}` }],
           isError: true
         };
       }

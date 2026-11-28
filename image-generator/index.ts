@@ -79,7 +79,7 @@ export default function imageGeneratorExtension(pi: ExtensionAPI) {
     }),
     async execute(toolCallId, params, signal, onUpdate, ctx) {
       if (signal?.aborted) {
-        return { content: [{ type: "text" as const, text: "Cancelled" }] };
+        return { content: [{ type: "text" as const, text: "Cancelled" }], isAborted: true };
       }
 
       const apiKey = getApiKey();
@@ -133,8 +133,16 @@ export default function imageGeneratorExtension(pi: ExtensionAPI) {
         inputVal = inputSteps;
       }
 
+      let model = "gemini-3.1-flash-image";
+      try {
+        const resolved = ctx.models.resolve("@image");
+        if (resolved?.provider === "google") model = resolved.id;
+      } catch {
+        // Keep the default when no image role is configured.
+      }
+
       const body = {
-        model: "gemini-3.1-flash-image",
+        model,
         input: inputVal,
         tools,
         response_format: {
@@ -144,14 +152,21 @@ export default function imageGeneratorExtension(pi: ExtensionAPI) {
         },
       };
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/interactions?key=${apiKey}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-        signal,
-      });
+      let res: Response;
+      try {
+        res = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: JSON.stringify(body),
+          signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) return { content: [{ type: "text" as const, text: "Cancelled" }], isAborted: true };
+        throw error;
+      }
 
       if (!res.ok) {
         const errorText = await res.text();
@@ -159,6 +174,7 @@ export default function imageGeneratorExtension(pi: ExtensionAPI) {
       }
 
       const data = (await res.json()) as GeminiInteractionsResponse;
+      if (signal?.aborted) return { content: [{ type: "text" as const, text: "Cancelled" }], isAborted: true };
 
       let outputImageData: string | undefined;
       let outputMimeType = "image/png";

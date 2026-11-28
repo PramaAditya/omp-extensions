@@ -131,9 +131,26 @@ HOW TO EXECUTE:
   return prompt;
 }
 
+function notify(ctx: ExtensionContext, message: string, type: "info" | "warning" | "error" | "success"): void {
+  if (ctx.hasUI) ctx.ui.notify(message, type);
+}
+
+interface PmSessionState {
+  pmModeEnabled: boolean;
+  expertModeEnabled: boolean;
+}
+
 export default function pmSkillsExtension(pi: ExtensionAPI): void {
-  let pmModeEnabled = false;
-  let expertModeEnabled = false;
+  const sessionStates = new WeakMap<ExtensionContext["sessionManager"], PmSessionState>();
+
+  function getSessionState(ctx: ExtensionContext): PmSessionState {
+    let state = sessionStates.get(ctx.sessionManager);
+    if (!state) {
+      state = { pmModeEnabled: false, expertModeEnabled: false };
+      sessionStates.set(ctx.sessionManager, state);
+    }
+    return state;
+  }
 
   pi.registerFlag("pm", {
     description: "Start in Product Management Mode with 77 on-demand PM skills (Guiding/Coaching by default)",
@@ -147,22 +164,23 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
     default: false,
   });
 
-  function updateStatus(ctx: ExtensionContext): void {
-    if (pmModeEnabled) {
-      const modeLabel = expertModeEnabled ? "💼 pm-expert" : "💼 pm-coach";
-      const statusColor = expertModeEnabled ? "warning" : "success";
+  function updateStatus(ctx: ExtensionContext, state: PmSessionState): void {
+    if (!ctx.hasUI) return;
+    if (state.pmModeEnabled) {
+      const modeLabel = state.expertModeEnabled ? "💼 pm-expert" : "💼 pm-coach";
+      const statusColor = state.expertModeEnabled ? "warning" : "success";
       ctx.ui.setStatus("pm-mode", ctx.ui.theme.fg(statusColor, modeLabel));
 
       const lines = [
-        ctx.ui.theme.fg("accent", expertModeEnabled ? "💼 PM EXPERT MODE (Direct)" : "💼 PM COACHING MODE (Guiding)"),
-        ctx.ui.theme.fg("muted", expertModeEnabled ? "Fast execution, no scaffolding" : "Mentorship & Dev/UX-to-PM guidance"),
+        ctx.ui.theme.fg("accent", state.expertModeEnabled ? "💼 PM EXPERT MODE (Direct)" : "💼 PM COACHING MODE (Guiding)"),
+        ctx.ui.theme.fg("muted", state.expertModeEnabled ? "Fast execution, no scaffolding" : "Mentorship & Dev/UX-to-PM guidance"),
         ctx.ui.theme.fg("warning", " • Scope: PM Specs & Strategy (No app coding)"),
         ctx.ui.theme.fg("text", " • Strategy, Framing & Positioning (12)"),
         ctx.ui.theme.fg("text", " • Discovery & User Research (10)"),
         ctx.ui.theme.fg("text", " • Prioritization & Roadmapping (9)"),
         ctx.ui.theme.fg("text", " • SaaS Finance & Growth (9)"),
         ctx.ui.theme.fg("text", " • Market & Competitive Intel (13)"),
-        ctx.ui.theme.fg("muted", expertModeEnabled ? "Switch to coach: /pm coach" : "Switch to expert: /pm expert")
+        ctx.ui.theme.fg("muted", state.expertModeEnabled ? "Switch to coach: /pm coach" : "Switch to expert: /pm expert")
       ];
       ctx.ui.setWidget("pm-mode-widget", lines);
     } else {
@@ -172,14 +190,15 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
   }
 
   function togglePmMode(ctx: ExtensionContext, forceState?: boolean): void {
-    pmModeEnabled = forceState !== undefined ? forceState : !pmModeEnabled;
-    if (pmModeEnabled) {
-      const modeDesc = expertModeEnabled ? "Expert Mode (Direct)" : "Coach Mode (Guided Mentorship)";
-      ctx.ui.notify(`💼 PM Mode Enabled [${modeDesc}] (77 Skills Available)`, "success");
+    const state = getSessionState(ctx);
+    state.pmModeEnabled = forceState !== undefined ? forceState : !state.pmModeEnabled;
+    if (state.pmModeEnabled) {
+      const modeDesc = state.expertModeEnabled ? "Expert Mode (Direct)" : "Coach Mode (Guided Mentorship)";
+      notify(ctx, `💼 PM Mode Enabled [${modeDesc}] (77 Skills Available)`, "success");
       pi.sendMessage(
         {
           customType: "pm-mode-start",
-          content: expertModeEnabled
+          content: state.expertModeEnabled
             ? "💼 PM Mode activated (Expert). Ready for direct execution. What product deliverable are we building?"
             : "💼 PM Coaching Mode activated. I'm calibrated to your background in AI Engineering (STEI ITB), UX Design (OVO/Delman/Ivosights), and MBA/WMI finance. Let's tackle your product challenge step-by-step. What are we working on?",
           display: true,
@@ -187,25 +206,27 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
         { triggerTurn: false }
       );
     } else {
-      ctx.ui.notify("🔄 Product Management Mode Disabled. Context restored.", "info");
+      notify(ctx, "🔄 Product Management Mode Disabled. Context restored.", "info");
     }
-    updateStatus(ctx);
+    updateStatus(ctx, state);
   }
 
   function setExpertMode(ctx: ExtensionContext, expert: boolean): void {
-    expertModeEnabled = expert;
-    if (!pmModeEnabled) {
-      pmModeEnabled = true;
+    const state = getSessionState(ctx);
+    state.expertModeEnabled = expert;
+    if (!state.pmModeEnabled) {
+      state.pmModeEnabled = true;
     }
     const label = expert ? "Expert Mode (Direct execution)" : "Coach Mode (Step-by-step guidance)";
-    ctx.ui.notify(`💼 Switched PM mode to: ${label}`, "success");
-    updateStatus(ctx);
+    notify(ctx, `💼 Switched PM mode to: ${label}`, "success");
+    updateStatus(ctx, state);
   }
 
   // Register command /pm with subcommands
   pi.registerCommand("pm", {
     description: "Toggle PM Mode or browse skills (/pm, /pm coach, /pm expert, /pm list, /pm search <query>, /pm <skill>)",
     handler: async (args, ctx) => {
+      const state = getSessionState(ctx);
       const rawArg = (args || "").trim();
       if (!rawArg) {
         togglePmMode(ctx);
@@ -225,7 +246,7 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
       } else if (sub === "coach" || sub === "guide" || sub === "mentor") {
         setExpertMode(ctx, false);
       } else if (sub === "list") {
-        let msg = `💼 **Available Product Management Skills (77 total)** [${expertModeEnabled ? "Expert" : "Coach"} Mode]\n\n`;
+        let msg = `💼 **Available Product Management Skills (77 total)** [${state.expertModeEnabled ? "Expert" : "Coach"} Mode]\n\n`;
         for (const [cat, items] of Object.entries(categories)) {
           msg += `### ${cat} (${items.length})\n`;
           for (const item of items) {
@@ -233,10 +254,10 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
           }
           msg += "\n";
         }
-        ctx.ui.notify(msg, "info");
+        notify(ctx, msg, "info");
       } else if (sub === "search" || sub === "find") {
         if (!rest) {
-          ctx.ui.notify("Usage: /pm search <keyword>", "warning");
+          notify(ctx, "Usage: /pm search <keyword>", "warning");
           return;
         }
         const matches = skills.filter(
@@ -246,13 +267,13 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
             s.category.toLowerCase().includes(rest)
         );
         if (matches.length === 0) {
-          ctx.ui.notify(`No PM skills found matching "${rest}".`, "warning");
+          notify(ctx, `No PM skills found matching "${rest}".`, "warning");
         } else {
           let msg = `🔍 **Found ${matches.length} matching skills for "${rest}":**\n\n`;
           for (const s of matches) {
             msg += `• **${s.name}** (${s.category})\n  ${s.description}\n  *Path:* \`${s.skillPath}\`\n\n`;
           }
-          ctx.ui.notify(msg, "info");
+          notify(ctx, msg, "info");
         }
       } else {
         // Direct skill name lookup or query
@@ -266,7 +287,7 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
           msg += `• **Description:** ${match.description}\n`;
           msg += `• **File Path:** \`${match.skillPath}\`\n\n`;
           msg += `*To read full guidelines, ask the agent or read the file directly.*`;
-          ctx.ui.notify(msg, "info");
+          notify(ctx, msg, "info");
         } else {
           // Fallback search
           const matches = skills.filter(
@@ -279,7 +300,7 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
             for (const s of matches) {
               msg += `• **${s.name}** (${s.category}): ${s.description}\n`;
             }
-            ctx.ui.notify(msg, "info");
+            notify(ctx, msg, "info");
           } else {
             togglePmMode(ctx);
           }
@@ -295,17 +316,19 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
   });
 
   // Inject system prompt when PM Mode is enabled
-  pi.on("before_agent_start", async (event) => {
-    if (!pmModeEnabled) return undefined;
+  pi.on("before_agent_start", async (event, ctx) => {
+    const state = getSessionState(ctx);
+    if (!state.pmModeEnabled) return undefined;
 
     const basePrompt = event.systemPrompt || "";
-    const systemPrompt = basePrompt + buildSystemPrompt(expertModeEnabled);
+    const systemPrompt = basePrompt + buildSystemPrompt(state.expertModeEnabled);
     return { systemPrompt };
   });
 
   // Filter out activation greeting message when mode is disabled
-  pi.on("context", async (event) => {
-    if (pmModeEnabled) return undefined;
+  pi.on("context", async (event, ctx) => {
+    const state = getSessionState(ctx);
+    if (state.pmModeEnabled) return undefined;
     return {
       messages: event.messages.filter((m) => {
         const msg = m as { customType?: string };
@@ -316,13 +339,14 @@ export default function pmSkillsExtension(pi: ExtensionAPI): void {
 
   // Handle session start flag
   pi.on("session_start", async (_event, ctx) => {
+    const state = getSessionState(ctx);
     if (pi.getFlag("pm") === true) {
-      pmModeEnabled = true;
+      state.pmModeEnabled = true;
     }
     if (pi.getFlag("pm-expert") === true) {
-      expertModeEnabled = true;
-      pmModeEnabled = true;
+      state.expertModeEnabled = true;
+      state.pmModeEnabled = true;
     }
-    updateStatus(ctx);
+    updateStatus(ctx, state);
   });
 }

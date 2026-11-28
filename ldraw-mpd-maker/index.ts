@@ -9,6 +9,14 @@ const STUDIO_LDRAW_DIR = "D:/Studio 2.0/ldraw";
 const STUDIO_COLOR_DEF_PATH = "D:/Studio 2.0/data/StudioColorDefinition.txt";
 const FALLBACK_MPD_FOR_COLOURS = "D:/RekaBricks/rekastudio/public/assets/models/rover-tilt-sample.mpd";
 
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) throw new Error("LDraw operation aborted by user.");
+}
+
+function abortedToolResult() {
+  return { content: [{ type: "text" as const, text: "Aborted by user." }], isAborted: true };
+}
+
 export interface CatalogEntry {
   elementId: string;
   designId: string;
@@ -217,9 +225,10 @@ function transformPt(M: number[], x: number, y: number, z: number): [number, num
   ];
 }
 
-export function encodePngRGBA(width: number, height: number, rgba: Buffer): Buffer {
+export function encodePngRGBA(width: number, height: number, rgba: Buffer, signal?: AbortSignal): Buffer {
   const rawData = Buffer.alloc(height * (width * 4 + 1));
   for (let y = 0; y < height; y++) {
+    throwIfAborted(signal);
     const rowStart = y * (width * 4 + 1);
     rawData[rowStart] = 0;
     rgba.copy(rawData, rowStart + 1, y * width * 4, (y + 1) * width * 4);
@@ -263,7 +272,7 @@ export function encodePngRGBA(width: number, height: number, rgba: Buffer): Buff
   ]);
 }
 
-export function decodePngToRGBA(pngBuf: Buffer): { width: number; height: number; rgba: Buffer } {
+export function decodePngToRGBA(pngBuf: Buffer, signal?: AbortSignal): { width: number; height: number; rgba: Buffer } {
   let offset = 8;
   let width = 0,
     height = 0,
@@ -303,6 +312,7 @@ export function decodePngToRGBA(pngBuf: Buffer): { width: number; height: number
   };
 
   for (let y = 0; y < height; y++) {
+    throwIfAborted(signal);
     const filter = raw[y * (stride + 1)];
     const srcStart = y * (stride + 1) + 1;
     const dstStart = y * stride;
@@ -322,6 +332,7 @@ export function decodePngToRGBA(pngBuf: Buffer): { width: number; height: number
 
   const rgba = Buffer.alloc(width * height * 4, 255);
   for (let i = 0; i < width * height; i++) {
+    if (i % 4096 === 0) throwIfAborted(signal);
     if (colorType === 6) {
       rgba[i * 4] = recon[i * 4];
       rgba[i * 4 + 1] = recon[i * 4 + 1];
@@ -346,14 +357,15 @@ export function decodePngToRGBA(pngBuf: Buffer): { width: number; height: number
 export function stitchSideBySidePng(
   leftPngBuf: Buffer,
   rightPngBuf: Buffer,
-  targetH = 540
+  targetH = 540,
+  signal?: AbortSignal
 ): Buffer {
   const isPng = leftPngBuf.length >= 8 && leftPngBuf[0] === 0x89 && leftPngBuf[1] === 0x50 && leftPngBuf[2] === 0x4e && leftPngBuf[3] === 0x47;
   if (!isPng) {
     return rightPngBuf;
   }
-  const left = decodePngToRGBA(leftPngBuf);
-  const right = decodePngToRGBA(rightPngBuf);
+  const left = decodePngToRGBA(leftPngBuf, signal);
+  const right = decodePngToRGBA(rightPngBuf, signal);
   const leftW = Math.round((left.width / left.height) * targetH);
   const rightW = Math.round((right.width / right.height) * targetH);
   const gap = 12;
@@ -361,6 +373,7 @@ export function stitchSideBySidePng(
   const out = Buffer.alloc(totalW * targetH * 4, 255);
 
   for (let y = 0; y < targetH; y++) {
+    throwIfAborted(signal);
     for (let x = leftW; x < leftW + gap; x++) {
       const idx = (y * totalW + x) * 4;
       out[idx] = 30;
@@ -376,6 +389,7 @@ export function stitchSideBySidePng(
     dstW: number
   ) => {
     for (let y = 0; y < targetH; y++) {
+      throwIfAborted(signal);
       const sy = Math.min(src.height - 1, Math.floor((y / targetH) * src.height));
       for (let x = 0; x < dstW; x++) {
         const sx = Math.min(src.width - 1, Math.floor((x / dstW) * src.width));
@@ -391,7 +405,7 @@ export function stitchSideBySidePng(
 
   blit(left, 0, leftW);
   blit(right, leftW + gap, rightW);
-  return encodePngRGBA(totalW, targetH, out);
+  return encodePngRGBA(totalW, targetH, out, signal);
 }
 
 export interface StepPlacementSummary {
@@ -420,20 +434,7 @@ export interface StepPlacementSummary {
  *   When `stepNumber` returns to `main.ldr` (e.g. on a `step_join.dat` incorporation
  *   step or subsequent main step), renders the full main model + incorporated submodel!
  */
-export function renderLDrawToPngAndAnalyze(
-  ldrText: string,
-  options: {
-    width?: number;
-    height?: number;
-    stepNumber?: number;
-    showAxes?: boolean;
-    yawDeg?: number;
-    pitchDeg?: number;
-    highlightCurrentStep?: boolean;
-    isolateSubmodels?: boolean;
-    transparentBackground?: boolean;
-  } = {}
-): {
+export interface LDrawRenderResult {
   pngBuffer: Buffer;
   totalSteps: number;
   activeStep: number;
@@ -448,7 +449,23 @@ export function renderLDrawToPngAndAnalyze(
     maxY: number;
     maxZ: number;
   };
-} {
+}
+
+export function renderLDrawToPngAndAnalyze(
+  ldrText: string,
+  options: {
+    width?: number;
+    height?: number;
+    stepNumber?: number;
+    showAxes?: boolean;
+    yawDeg?: number;
+    pitchDeg?: number;
+    highlightCurrentStep?: boolean;
+    isolateSubmodels?: boolean;
+    transparentBackground?: boolean;
+    signal?: AbortSignal;
+  } = {}
+): LDrawRenderResult {
   ensureStudioIndex();
   const colorTable = cachedColorTable!;
   const outW = options.width || 720;
@@ -482,6 +499,7 @@ export function renderLDrawToPngAndAnalyze(
       embedded.set(key, buf.slice());
     };
     for (const l of allLines) {
+      throwIfAborted(options.signal);
       if (l.trim().startsWith("0 FILE ")) {
         commit();
         curName = l.trim().slice(7).trim();
@@ -536,6 +554,7 @@ export function renderLDrawToPngAndAnalyze(
   ) {
     const I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
     for (const rawLine of lines) {
+      throwIfAborted(options.signal);
       const l = rawLine.trim();
       if (!l) continue;
       if (l === "0 STEP") {
@@ -689,6 +708,7 @@ export function renderLDrawToPngAndAnalyze(
     };
 
     for (const rawLine of lines) {
+      throwIfAborted(options.signal);
       const l = rawLine.trim();
       if (!l || l.startsWith("0")) continue;
       const t = l.split(/\s+/);
@@ -751,6 +771,7 @@ export function renderLDrawToPngAndAnalyze(
   }
 
   for (const node of stepNodes) {
+    throwIfAborted(options.signal);
     if (node.step > targetStep) continue;
     if (isIsolatedSubbuild && node.ownerModel !== activeModelScope) continue;
 
@@ -847,6 +868,7 @@ export function renderLDrawToPngAndAnalyze(
     lz = -0.48;
 
   for (const t of tris) {
+    throwIfAborted(options.signal);
     const ux = t.p2[0] - t.p1[0],
       uy = t.p2[1] - t.p1[1],
       uz = t.p2[2] - t.p1[2];
@@ -886,6 +908,7 @@ export function renderLDrawToPngAndAnalyze(
     const invDenom = 1 / denom;
 
     for (let py = y0; py <= y1; py++) {
+      throwIfAborted(options.signal);
       for (let px = x0; px <= x1; px++) {
         const w1 = ((v2[1] - v3[1]) * (px - v3[0]) + (v3[0] - v2[0]) * (py - v3[1])) * invDenom;
         const w2 = ((v3[1] - v1[1]) * (px - v3[0]) + (v1[0] - v3[0]) * (py - v3[1])) * invDenom;
@@ -954,6 +977,7 @@ export function renderLDrawToPngAndAnalyze(
   }
 
   for (const e of edges) {
+    throwIfAborted(options.signal);
     drawLine3D(e.p1, e.p2, e.rgb, 2, false);
   }
 
@@ -965,6 +989,7 @@ export function renderLDrawToPngAndAnalyze(
 
   const finalRgba = Buffer.alloc(outW * outH * 4);
   for (let y = 0; y < outH; y++) {
+    throwIfAborted(options.signal);
     for (let x = 0; x < outW; x++) {
       let sumR = 0,
         sumG = 0,
@@ -996,7 +1021,7 @@ export function renderLDrawToPngAndAnalyze(
   }
 
   return {
-    pngBuffer: encodePngRGBA(outW, outH, finalRgba),
+    pngBuffer: encodePngRGBA(outW, outH, finalRgba, options.signal),
     totalSteps,
     activeStep: targetStep,
     activeModelScope,
@@ -1157,6 +1182,7 @@ export async function verifyStepWithGemini(params: {
   placements: StepPlacementSummary[];
   overallBBox: { minX: number; minY: number; minZ: number; maxX: number; maxY: number; maxZ: number };
   model?: string;
+  signal?: AbortSignal;
 }): Promise<StepVerificationResult> {
   const apiKey = resolveGeminiApiKey();
   if (!apiKey) {
@@ -1203,11 +1229,13 @@ Return ONLY valid JSON matching this exact schema:
 
   let lastErr = "";
   for (const modelName of candidateModels) {
+    throwIfAborted(params.signal);
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        signal: params.signal,
         body: JSON.stringify({
           contents: [
             {
@@ -1263,6 +1291,7 @@ Return ONLY valid JSON matching this exact schema:
         modelUsed: modelName,
       };
     } catch (err) {
+      throwIfAborted(params.signal);
       lastErr = err instanceof Error ? err.message : String(err);
     }
   }
@@ -1378,7 +1407,8 @@ export default function (pi: ExtensionAPI) {
       yawDeg: z.number().optional().default(-35).describe("Camera yaw in degrees (default -35)"),
       pitchDeg: z.number().optional().default(30).describe("Camera pitch in degrees (default 30)"),
     }),
-    async execute(_id, params) {
+    async execute(_id, params, signal) {
+      if (signal?.aborted) return abortedToolResult();
       const {
         datFile,
         colorCode = 15,
@@ -1394,13 +1424,20 @@ export default function (pi: ExtensionAPI) {
       };
 
       const ldrLine = `1 ${colorCode} 0 0 0 ${matrix.trim()} ${datFile.trim()}`;
-      const res = renderLDrawToPngAndAnalyze(ldrLine, {
-        width: 560,
-        height: 440,
-        showAxes: true,
-        yawDeg,
-        pitchDeg,
-      });
+      let res: LDrawRenderResult;
+      try {
+        res = renderLDrawToPngAndAnalyze(ldrLine, {
+          width: 560,
+          height: 440,
+          showAxes: true,
+          yawDeg,
+          pitchDeg,
+          signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) return abortedToolResult();
+        throw error;
+      }
 
       const catEntry = catalog.find(
         (c) => c.datFile.toLowerCase() === datFile.trim().toLowerCase()
@@ -1476,7 +1513,8 @@ export default function (pi: ExtensionAPI) {
         .default(false)
         .describe("Attach side-by-side image even when status is PASS (default false to save context)"),
     }),
-    async execute(_id, params, _signal, _onUpdate, ctx) {
+    async execute(_id, params, signal, _onUpdate, ctx) {
+      if (signal?.aborted) return abortedToolResult();
       const {
         ldrPath,
         ldrContent,
@@ -1518,23 +1556,46 @@ export default function (pi: ExtensionAPI) {
       }
 
       const instrBuf = fs.readFileSync(instrAbs);
-      const rendered = renderLDrawToPngAndAnalyze(rawText, {
-        stepNumber,
-        yawDeg,
-        pitchDeg,
-        showAxes: false,
-        isolateSubmodels,
-      });
+      let rendered: LDrawRenderResult;
+      try {
+        rendered = renderLDrawToPngAndAnalyze(rawText, {
+          stepNumber,
+          yawDeg,
+          pitchDeg,
+          showAxes: false,
+          isolateSubmodels,
+          signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) return abortedToolResult();
+        throw error;
+      }
 
-      const verdict = await verifyStepWithGemini({
-        instructionPngBuffer: instrBuf,
-        renderedPngBuffer: rendered.pngBuffer,
-        stepNumber: rendered.activeStep,
-        activeModelScope: rendered.activeModelScope,
-        isIsolatedSubbuild: rendered.isIsolatedSubbuild,
-        placements: rendered.placements,
-        overallBBox: rendered.overallBBox,
-      });
+      let verifierModel: string | undefined;
+      try {
+        const resolved = ctx.models.resolve("@vision");
+        if (resolved?.provider === "google") verifierModel = resolved.id;
+      } catch {
+        // Use the verifier defaults when no vision role is configured.
+      }
+
+      let verdict: StepVerificationResult;
+      try {
+        verdict = await verifyStepWithGemini({
+          instructionPngBuffer: instrBuf,
+          renderedPngBuffer: rendered.pngBuffer,
+          stepNumber: rendered.activeStep,
+          activeModelScope: rendered.activeModelScope,
+          isIsolatedSubbuild: rendered.isIsolatedSubbuild,
+          placements: rendered.placements,
+          overallBBox: rendered.overallBBox,
+          model: verifierModel,
+          signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) return abortedToolResult();
+        throw error;
+      }
 
       if (verdict.status === "PASS" && !alwaysReturnImage) {
         return {
@@ -1559,7 +1620,13 @@ export default function (pi: ExtensionAPI) {
         };
       }
 
-      const sideBySideBuf = stitchSideBySidePng(instrBuf, rendered.pngBuffer, 540);
+      let sideBySideBuf: Buffer;
+      try {
+        sideBySideBuf = stitchSideBySidePng(instrBuf, rendered.pngBuffer, 540, signal);
+      } catch (error) {
+        if (signal?.aborted) return abortedToolResult();
+        throw error;
+      }
       return {
         content: [
           {
@@ -1632,7 +1699,8 @@ export default function (pi: ExtensionAPI) {
         .optional()
         .describe("Optional file path to save the rendered PNG on disk"),
     }),
-    async execute(_id, params, _signal, _onUpdate, ctx) {
+    async execute(_id, params, signal, _onUpdate, ctx) {
+      if (signal?.aborted) return abortedToolResult();
       const {
         ldrPath,
         ldrContent,
@@ -1667,20 +1735,32 @@ export default function (pi: ExtensionAPI) {
         };
       }
 
-      const res = renderLDrawToPngAndAnalyze(rawText, {
-        stepNumber,
-        yawDeg,
-        pitchDeg,
-        showAxes,
-        isolateSubmodels,
-        highlightCurrentStep,
-      });
+      let res: LDrawRenderResult;
+      try {
+        res = renderLDrawToPngAndAnalyze(rawText, {
+          stepNumber,
+          yawDeg,
+          pitchDeg,
+          showAxes,
+          isolateSubmodels,
+          highlightCurrentStep,
+          signal,
+        });
+      } catch (error) {
+        if (signal?.aborted) return abortedToolResult();
+        throw error;
+      }
 
       let finalPng = res.pngBuffer;
       if (instructionImagePath) {
         const instrAbs = path.resolve(ctx.cwd, instructionImagePath);
         if (fs.existsSync(instrAbs) && instrAbs.toLowerCase().endsWith(".png")) {
-          finalPng = stitchSideBySidePng(fs.readFileSync(instrAbs), res.pngBuffer, 540);
+          try {
+            finalPng = stitchSideBySidePng(fs.readFileSync(instrAbs), res.pngBuffer, 540, signal);
+          } catch (error) {
+            if (signal?.aborted) return abortedToolResult();
+            throw error;
+          }
         }
       }
 
@@ -1731,7 +1811,8 @@ export default function (pi: ExtensionAPI) {
       inputLdrPath: z.string().describe("Path to source .ldr or .mpd file"),
       outputMpdPath: z.string().describe("Destination path for self-contained .mpd file"),
     }),
-    async execute(_id, params, _signal, _onUpdate, ctx) {
+    async execute(_id, params, signal, _onUpdate, ctx) {
+      if (signal?.aborted) return abortedToolResult();
       const { inputLdrPath, outputMpdPath } = params as {
         inputLdrPath: string;
         outputMpdPath: string;

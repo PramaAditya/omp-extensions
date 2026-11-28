@@ -116,9 +116,26 @@ function isSafeCommand(command: string): boolean {
   return !isDestructive && isSafe;
 }
 
+function notify(ctx: ExtensionContext, message: string, type: "info" | "warning" | "error" | "success"): void {
+  if (ctx.hasUI) ctx.ui.notify(message, type);
+}
+
+interface BrainstormSessionState {
+  brainstormModeEnabled: boolean;
+  uxStrategyModeEnabled: boolean;
+}
+
 export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
-  let brainstormModeEnabled = false;
-  let uxStrategyModeEnabled = false;
+  const sessionStates = new WeakMap<ExtensionContext["sessionManager"], BrainstormSessionState>();
+
+  function getSessionState(ctx: ExtensionContext): BrainstormSessionState {
+    let state = sessionStates.get(ctx.sessionManager);
+    if (!state) {
+      state = { brainstormModeEnabled: false, uxStrategyModeEnabled: false };
+      sessionStates.set(ctx.sessionManager, state);
+    }
+    return state;
+  }
 
   pi.registerFlag("brainstorm", {
     description: "Start in general brainstorming mode (read-only)",
@@ -132,8 +149,9 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
     default: false,
   });
 
-  function updateStatus(ctx: ExtensionContext): void {
-    if (brainstormModeEnabled && uxStrategyModeEnabled) {
+  function updateStatus(ctx: ExtensionContext, state: BrainstormSessionState): void {
+    if (!ctx.hasUI) return;
+    if (state.brainstormModeEnabled && state.uxStrategyModeEnabled) {
       ctx.ui.setStatus("brainstorm-unified", ctx.ui.theme.fg("warning", "🧠 bs+ux-sandbox"));
       const lines = [
         ctx.ui.theme.fg("accent", "🧠 BS+UX SANDBOX ACTIVE"),
@@ -144,7 +162,7 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
         ctx.ui.theme.fg("muted", "Sandbox: Safe, read-only tools")
       ];
       ctx.ui.setWidget("brainstorm-unified-widget", lines);
-    } else if (brainstormModeEnabled) {
+    } else if (state.brainstormModeEnabled) {
       ctx.ui.setStatus("brainstorm-unified", ctx.ui.theme.fg("warning", "🧠 brainstorming"));
       const lines = [
         ctx.ui.theme.fg("accent", "🧠 BRAINSTORM ACTIVE"),
@@ -155,7 +173,7 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
         ctx.ui.theme.fg("muted", "Sandbox: Safe, read-only tools")
       ];
       ctx.ui.setWidget("brainstorm-unified-widget", lines);
-    } else if (uxStrategyModeEnabled) {
+    } else if (state.uxStrategyModeEnabled) {
       ctx.ui.setStatus("brainstorm-unified", ctx.ui.theme.fg("success", "🧠 ux-strategy"));
       const lines = [
         ctx.ui.theme.fg("accent", "🧠 UX STRATEGY ACTIVE"),
@@ -184,9 +202,9 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
     }).filter((n): n is string => n !== undefined);
   }
 
-  function applyToolsState(): void {
+  function applyToolsState(state: BrainstormSessionState): void {
     const currentTools = getToolNames();
-    if (brainstormModeEnabled) {
+    if (state.brainstormModeEnabled) {
       const safeTools = currentTools.filter(
         (t) => !["write", "edit", "edit_image", "generate_image", "continue_editing", "ast_edit"].includes(t)
       );
@@ -197,10 +215,11 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
   }
 
   function toggleBrainstormMode(ctx: ExtensionContext): void {
-    brainstormModeEnabled = !brainstormModeEnabled;
-    if (brainstormModeEnabled) {
-      applyToolsState();
-      ctx.ui.notify("🧠 Brainstorming Mode Enabled! (Read-only sandbox)", "warning");
+    const state = getSessionState(ctx);
+    state.brainstormModeEnabled = !state.brainstormModeEnabled;
+    if (state.brainstormModeEnabled) {
+      applyToolsState(state);
+      notify(ctx, "🧠 Brainstorming Mode Enabled! (Read-only sandbox)", "warning");
       pi.sendMessage(
         {
           customType: "brainstorm-start",
@@ -210,16 +229,17 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
         { triggerTurn: false }
       );
     } else {
-      applyToolsState();
-      ctx.ui.notify("🔄 Brainstorming Mode Disabled. Full access restored.", "success");
+      applyToolsState(state);
+      notify(ctx, "🔄 Brainstorming Mode Disabled. Full access restored.", "success");
     }
-    updateStatus(ctx);
+    updateStatus(ctx, state);
   }
 
   function toggleUxStrategyMode(ctx: ExtensionContext): void {
-    uxStrategyModeEnabled = !uxStrategyModeEnabled;
-    if (uxStrategyModeEnabled) {
-      ctx.ui.notify("🧠 UX Strategy Mode Enabled!", "success");
+    const state = getSessionState(ctx);
+    state.uxStrategyModeEnabled = !state.uxStrategyModeEnabled;
+    if (state.uxStrategyModeEnabled) {
+      notify(ctx, "🧠 UX Strategy Mode Enabled!", "success");
       pi.sendMessage(
         {
           customType: "ux-strategy-start",
@@ -229,9 +249,9 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
         { triggerTurn: false }
       );
     } else {
-      ctx.ui.notify("🔄 UX Strategy Mode Disabled.", "info");
+      notify(ctx, "🔄 UX Strategy Mode Disabled.", "info");
     }
-    updateStatus(ctx);
+    updateStatus(ctx, state);
   }
 
   // Register commands
@@ -257,8 +277,9 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
   });
 
   // Enforce read-only tools
-  pi.on("tool_call", async (event) => {
-    if (!brainstormModeEnabled) return undefined;
+  pi.on("tool_call", async (event, ctx) => {
+    const state = getSessionState(ctx);
+    if (!state.brainstormModeEnabled) return undefined;
 
     const writeTools = ["write", "edit", "edit_image", "generate_image", "continue_editing", "ast_edit"];
     if (writeTools.includes(event.toolName)) {
@@ -269,8 +290,21 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
     }
 
     if (event.toolName === "bash") {
-      const command = (event.input as { command?: string }).command;
-      if (typeof command === "string" && !isSafeCommand(command)) {
+      const input = event.input as unknown;
+      if (typeof input !== "object" || input === null || Array.isArray(input)) {
+        return {
+          block: true,
+          reason: "Brainstorm Mode: bash command blocked (expected an input object with a string command).",
+        };
+      }
+      const command = "command" in input ? input.command : undefined;
+      if (typeof command !== "string") {
+        return {
+          block: true,
+          reason: "Brainstorm Mode: bash command blocked (expected an input object with a string command).",
+        };
+      }
+      if (!isSafeCommand(command)) {
         return {
           block: true,
           reason: `Brainstorm Mode: command blocked (not allowlisted as a safe read-only operation).\nCommand: ${command}`,
@@ -281,13 +315,14 @@ export default function brainstormUnifiedExtension(pi: ExtensionAPI): void {
     return undefined;
   });
 
-  pi.on("before_agent_start", async (event) => {
-    if (!brainstormModeEnabled && !uxStrategyModeEnabled) return undefined;
+  pi.on("before_agent_start", async (event, ctx) => {
+    const state = getSessionState(ctx);
+    if (!state.brainstormModeEnabled && !state.uxStrategyModeEnabled) return undefined;
 
     const basePrompt = event.systemPrompt || "";
     let systemPrompt = basePrompt + "\n===================================================================\n";
 
-    if (brainstormModeEnabled && uxStrategyModeEnabled) {
+    if (state.brainstormModeEnabled && state.uxStrategyModeEnabled) {
       systemPrompt += `CRITICAL: 🧠 BS+UX SANDBOX MODE IS ACTIVE (READ-ONLY)
 ===================================================================
 You are operating in a strict READ-ONLY brainstorming and UX strategy sandbox.
@@ -302,7 +337,7 @@ Instructions:
 5. Proactive Research: Proactively use web search tools to find real-world examples and psychology data.
 ABSOLUTE RULE: DO NOT CALL WRITING/EDITING TOOLS.
 ===================================================================`;
-    } else if (brainstormModeEnabled) {
+    } else if (state.brainstormModeEnabled) {
       systemPrompt += `CRITICAL: 🧠 BRAINSTORMING MODE IS ACTIVE (READ-ONLY SANDBOX)
 ===================================================================
 You are operating in a strict READ-ONLY brainstorming/ideation sandbox.
@@ -317,7 +352,7 @@ Instructions:
 5. Let the thoughts flow naturally and open-endedly.
 ABSOLUTE RULE: DO NOT CALL WRITING/EDITING TOOLS. ANY SUCH ATTEMPT WILL FAIL.
 ===================================================================`;
-    } else if (uxStrategyModeEnabled) {
+    } else if (state.uxStrategyModeEnabled) {
       systemPrompt += `🧠 UX STRATEGY MODE ACTIVATED
 ===================================================================
 You are acting as an expert UX Strategist, Behavioral Economist, and Consumer Psychology specialist. 
@@ -337,29 +372,31 @@ Instructions:
     return { systemPrompt };
   });
 
-  pi.on("context", async (event) => {
-    if (brainstormModeEnabled && uxStrategyModeEnabled) return undefined;
+  pi.on("context", async (event, ctx) => {
+    const state = getSessionState(ctx);
+    if (state.brainstormModeEnabled && state.uxStrategyModeEnabled) return undefined;
     return {
       messages: event.messages.filter((m) => {
         const msg = m as { customType?: string };
-        if (!brainstormModeEnabled && msg.customType === "brainstorm-start") return false;
-        if (!uxStrategyModeEnabled && msg.customType === "ux-strategy-start") return false;
+        if (!state.brainstormModeEnabled && msg.customType === "brainstorm-start") return false;
+        if (!state.uxStrategyModeEnabled && msg.customType === "ux-strategy-start") return false;
         return true;
       }),
     };
   });
 
   pi.on("session_start", async (_event, ctx) => {
+    const state = getSessionState(ctx);
     if (pi.getFlag("brainstorm") === true) {
-      brainstormModeEnabled = true;
+      state.brainstormModeEnabled = true;
     }
     if (pi.getFlag("ux") === true) {
-      uxStrategyModeEnabled = true;
+      state.uxStrategyModeEnabled = true;
     }
     
-    if (brainstormModeEnabled) {
-      applyToolsState();
+    if (state.brainstormModeEnabled) {
+      applyToolsState(state);
     }
-    updateStatus(ctx);
+    updateStatus(ctx, state);
   });
 }
