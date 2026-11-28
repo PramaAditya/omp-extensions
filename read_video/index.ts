@@ -171,6 +171,14 @@ export default function (pi: ExtensionAPI) {
 				.string()
 				.optional()
 				.describe("Optional file path to save full structured JSON (segments + word-level timestamps)"),
+			polishWithGemini: z
+				.boolean()
+				.optional()
+				.describe("Run a fast Gemini 3.5 Flash-Lite typo-fix pass for proper nouns & ID/EN code-switching while preserving exact Scribe v3 timestamps (default true)"),
+			polishContext: z
+				.string()
+				.optional()
+				.describe("Optional domain/name/terminology hints for the Gemini typo-fix pass"),
 		}),
 		async execute(_toolCallId, params, signal, onUpdate, ctx) {
 			return executeMediaTranscribe({

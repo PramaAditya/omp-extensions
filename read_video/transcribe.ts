@@ -38,6 +38,8 @@ export interface TranscribeMediaParams {
 	includeWords?: boolean;
 	saveSrtPath?: string;
 	saveJsonPath?: string;
+	polishWithGemini?: boolean;
+	polishContext?: string;
 }
 
 interface ScribeWordRaw {
@@ -76,8 +78,9 @@ export interface TranscriptSegment {
 
 type TranscribeUpdate = (result: { content: Array<{ type: "text"; text: string }> }) => void;
 
-function resolveElevenLabsApiKey(): string | undefined {
-	if (process.env.ELEVENLABS_API_KEY?.trim()) return process.env.ELEVENLABS_API_KEY.trim();
+function resolveEnvKey(keyName: string): string | undefined {
+	const fromProc = process.env[keyName]?.trim();
+	if (fromProc) return fromProc;
 	const candidates = [
 		join(homedir(), ".omp", "agent", ".env"),
 		join(homedir(), ".pi", "agent", ".env"),
@@ -86,11 +89,90 @@ function resolveElevenLabsApiKey(): string | undefined {
 		try {
 			if (!existsSync(candidate)) continue;
 			const content = readFileSync(candidate, "utf-8");
-			const match = content.match(/^ELEVENLABS_API_KEY=(.+)$/m);
+			const re = new RegExp(`^${keyName}=(.+)$`, "m");
+			const match = content.match(re);
 			if (match?.[1]) return match[1].trim().replace(/^["']|["']$/g, "");
 		} catch {}
 	}
 	return undefined;
+}
+
+function resolveElevenLabsApiKey(): string | undefined {
+	return resolveEnvKey("ELEVENLABS_API_KEY");
+}
+
+async function polishSegmentsWithGemini(
+	segments: TranscriptSegment[],
+	polishContext?: string,
+	signal?: AbortSignal
+): Promise<{ segments: TranscriptSegment[]; polished: boolean; warning?: string }> {
+	if (segments.length === 0) return { segments, polished: false };
+	const geminiKey = resolveEnvKey("GEMINI_API_KEY");
+	if (!geminiKey) {
+		return { segments, polished: false, warning: "GEMINI_API_KEY not set" };
+	}
+	const model = process.env.TRANSCRIBE_POLISH_MODEL?.trim() || "gemini-3.5-flash-lite";
+	const indexed = segments.map((s, idx) => ({ i: idx + 1, text: s.text }));
+	const prompt = [
+		"You are a subtitle proofreader. Fix speech-to-text typos, misheard proper nouns, brand/creator names, technical/cultural terms, and Indonesian/English code-switching errors.",
+		"",
+		"STRICT RULES:",
+		`1. Keep the EXACT same array length (${indexed.length} items) and exact same index "i" (1..${indexed.length}).`,
+		"2. Do NOT merge, split, drop, or reorder cues. Each cue maps 1-to-1 to a timed subtitle segment.",
+		"3. Keep the speaker's natural spoken language (Indonesian/English slang/code-switching). Do NOT translate or rewrite phrasing unless fixing an obvious ASR mishearing/typo or punctuation.",
+		'4. Return ONLY valid JSON: { "cues": [{ "i": 1, "text": "..." }, ...] }',
+		"",
+		polishContext?.trim() ? `CONTEXT:\n${polishContext.trim()}\n` : "",
+		`INPUT CUES JSON:\n${JSON.stringify({ cues: indexed })}`,
+	]
+		.filter(Boolean)
+		.join("\n");
+
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 35_000);
+	const onAbort = () => controller.abort();
+	signal?.addEventListener("abort", onAbort, { once: true });
+	try {
+		const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+		const res = await fetch(endpoint, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			signal: controller.signal,
+			body: JSON.stringify({
+				contents: [{ role: "user", parts: [{ text: prompt }] }],
+				generationConfig: {
+					temperature: 0.1,
+					responseMimeType: "application/json",
+				},
+			}),
+		});
+		if (!res.ok) {
+			const errText = await res.text().catch(() => "");
+			return { segments, polished: false, warning: `Gemini ${model} HTTP ${res.status}: ${errText.slice(0, 160)}` };
+		}
+		const data = (await res.json()) as {
+			candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+		};
+		const rawText = (data.candidates?.[0]?.content?.parts || [])
+			.map((p) => p.text || "")
+			.join("")
+			.trim();
+		if (!rawText) return { segments, polished: false, warning: "Gemini returned empty response" };
+		const parsed = JSON.parse(rawText) as { cues?: Array<{ i?: number; text?: string }> };
+		if (!Array.isArray(parsed.cues) || parsed.cues.length !== segments.length) {
+			return { segments, polished: false, warning: "Gemini cue count mismatch" };
+		}
+		const updated = segments.map((orig, idx) => {
+			const nextText = typeof parsed.cues?.[idx]?.text === "string" ? parsed.cues[idx].text.trim() : "";
+			return { ...orig, text: nextText || orig.text };
+		});
+		return { segments: updated, polished: true };
+	} catch (err) {
+		return { segments, polished: false, warning: err instanceof Error ? err.message : String(err) };
+	} finally {
+		clearTimeout(timer);
+		signal?.removeEventListener("abort", onAbort);
+	}
 }
 
 function isAbortError(error: unknown, signal?: AbortSignal): boolean {
@@ -435,8 +517,19 @@ export async function executeMediaTranscribe(options: {
 			speakerId: w.speaker_id ?? null,
 		}));
 
-		const segments = buildSegments(shiftedWords);
-		const fullText = (raw.text ?? "").trim();
+		let segments = buildSegments(shiftedWords);
+		let geminiPolished = false;
+		let geminiPolishWarning: string | undefined;
+		if (params.polishWithGemini !== false && segments.length > 0 && segments.length <= 250) {
+			onUpdate?.({ content: [{ type: "text", text: "Polishing transcript typos with Gemini (preserving exact timestamps)..." }] });
+			const polished = await polishSegmentsWithGemini(segments, params.polishContext, signal);
+			segments = polished.segments;
+			geminiPolished = polished.polished;
+			geminiPolishWarning = polished.warning;
+		}
+		const fullText = geminiPolished
+			? segments.map((s) => s.text).join(" ").trim()
+			: (raw.text ?? "").trim();
 		const uniqueSpeakers = [...new Set(shiftedWords.map((w) => w.speakerId).filter((s): s is string => Boolean(s)))];
 
 		let savedSrtAbsolute: string | undefined;
@@ -474,7 +567,7 @@ export async function executeMediaTranscribe(options: {
 
 		const lines: string[] = [
 			`### 📝 Transcript: [${fileName}]`,
-			`- **Model:** ${modelId} | **Window:** ${windowLabel} | **Language:** ${raw.language_code || "unknown"}${langProb} | **Speakers:** ${uniqueSpeakers.length || 1}`,
+			`- **Model:** ${modelId}${geminiPolished ? " + gemini-3.5-flash-lite typo-fix" : ""} | **Window:** ${windowLabel} | **Language:** ${raw.language_code || "unknown"}${langProb} | **Speakers:** ${uniqueSpeakers.length || 1}`,
 		];
 
 		if (savedSrtAbsolute) lines.push(`- **Saved SRT:** \`${savedSrtAbsolute}\``);
@@ -514,6 +607,8 @@ export async function executeMediaTranscribe(options: {
 				wordCount: shiftedWords.filter((w) => w.type === "word").length,
 				savedSrtPath: savedSrtAbsolute,
 				savedJsonPath: savedJsonAbsolute,
+				geminiPolished,
+				geminiPolishWarning,
 			},
 		};
 	} catch (error) {
